@@ -104,7 +104,9 @@ app.post('/api/chat', async (req, res) => {
       }, {
         headers: {
           "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "HTTP-Referer": "https://github.com/rafaelcg/botche-app",
+          "X-Title": "Botchê Assistant"
         }
       });
       responseText = response.data.choices[0].message.content;
