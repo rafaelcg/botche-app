@@ -41,6 +41,16 @@ const pool = new Pool({
   ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
 });
 
+// Image Generation setup (Mock for now, can be integrated with actual provider)
+const generateImage = async (prompt) => {
+  console.log(`Generating image for: ${prompt}`);
+  // In a real scenario, this would call OpenAI DALL-E or similar via OpenRouter
+  // For the MVP and demo purposes, we can use a placeholder or a specific API if available
+  // Let's assume we use pollinations.ai for a quick free demo of "Gaucho Creator"
+  const encodedPrompt = encodeURIComponent(`gaucho style, rio grande do sul tradition, ${prompt}, realistic, high quality`);
+  return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&nologo=true`;
+};
+
 // AI setup
 let model;
 if (process.env.GEMINI_API_KEY) {
@@ -122,9 +132,19 @@ app.post('/api/chat', async (req, res) => {
     if (process.env.OPENROUTER_API_KEY) {
       console.log(`Using OpenRouter (${process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-exp:free'}) for Botchê...`);
       try {
+        // Sort out roles to avoid consecutive user messages (some APIs are strict)
+        const consolidatedMessages = [];
+        messages.forEach((msg, idx) => {
+          if (idx > 0 && msg.role === consolidatedMessages[consolidatedMessages.length - 1].role) {
+            consolidatedMessages[consolidatedMessages.length - 1].content += "\n" + msg.content;
+          } else {
+            consolidatedMessages.push({ ...msg });
+          }
+        });
+
         const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
           model: process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
-          messages: messages
+          messages: consolidatedMessages
         }, {
           headers: {
             "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
