@@ -30,7 +30,23 @@ const regionalisms = {
   "de vereda": "Imediatamente, logo de cara.",
   "pedir cancha": "Pedir licença ou espaço.",
   "botchê": "Fusão de 'Bot' com 'Tchê', o teu assistente gaúcho digital!",
-  "viva o Rio Grande": "Grito de orgulho e amor pelo estado!"
+  "entrar com o pé direito": "Começar algo bem.",
+  "ficar de papo pro ar": "Descansar, não fazer nada.",
+  "tirar o cavalo da chuva": "Desistir de uma pretensão.",
+  "viva o Rio Grande": "Grito de orgulho e amor pelo estado!",
+  "água de bica": "Água pura, muito boa.",
+  "amarrar o burro": "Ficar em um lugar, estabelecer-se.",
+  "bater as botas": "Morrer.",
+  "botar as cartas na mesa": "Ser franco, revelar intenções.",
+  "comer poeira": "Ficar para trás.",
+  "dar pano pra manga": "Assunto que rende muita conversa.",
+  "engolir sapo": "Aceitar algo desagradável sem reclamar.",
+  "ficar em cima do muro": "Não se decidir.",
+  "lavar a alma": "Sentir-se aliviado.",
+  "pisar na bola": "Cometer um erro.",
+  "quebrar o gelo": "Iniciar uma conversa em ambiente tenso.",
+  "segurar vela": "Acompanhar um casal sendo o único solteiro.",
+  "ver navios": "Ficar esperando por algo que não vem."
 };
 
 function Lexicon({ isOpen, onClose }) {

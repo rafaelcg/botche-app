@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock, Download, Image as ImageIcon, Sparkles, Zap, Cpu } from 'lucide-react';
+import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock, Download, Image as ImageIcon, Sparkles, Zap, Cpu, BookOpen } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 import SpeechToText from './SpeechToText';
 import Lexicon from './Lexicon';
+import Weather from './Weather';
 
 const API_URL = import.meta.env.PROD ? '/api' : 'http://localhost:3001/api';
 
@@ -315,6 +316,7 @@ function ChatApp() {
             </div>
           </div>
           <div className="header-location">
+            <Weather />
             <button className="lexicon-trigger" onClick={() => setIsLexiconOpen(true)} title="Dicionário">
               <BookOpen size={18} />
               <span>Léxico</span>
