@@ -101,18 +101,30 @@ app.post('/api/chat', async (req, res) => {
   }
 
   try {
+    const result = await pool.query('SELECT role, content, mode FROM messages ORDER BY created_at ASC');
+    const history = result.rows.map(row => ({
+      role: row.role,
+      content: row.content
+    }));
+
     // Save user message
     await pool.query('INSERT INTO messages (role, content, mode) VALUES ($1, $2, $3)', ['user', message, mode]);
 
     let responseText = "";
-    const fullPrompt = `${systemPrompt}\n\nUser: ${message}\nBotchê:`;
+    
+    // Construct messages array for provider
+    const messages = [
+      { role: "system", content: systemPrompt },
+      ...history,
+      { role: "user", content: message }
+    ];
 
     if (process.env.OPENROUTER_API_KEY) {
       console.log(`Using OpenRouter (${process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-exp:free'}) for Botchê...`);
       try {
         const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
           model: process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
-          messages: [{ role: "user", content: fullPrompt }]
+          messages: messages
         }, {
           headers: {
             "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
@@ -134,6 +146,8 @@ app.post('/api/chat', async (req, res) => {
       }
     } else {
       console.log("Using Direct Gemini for Botchê...");
+      // For Gemini direct, we still use full prompt string for simplicity in this MVP
+      const fullPrompt = `${systemPrompt}\n\nHistory:\n${history.map(m => `${m.role}: ${m.content}`).join('\n')}\n\nUser: ${message}\nBotchê:`;
       const result = await model.generateContent(fullPrompt);
       responseText = result.response.text();
     }
