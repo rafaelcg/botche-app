@@ -429,16 +429,25 @@ app.delete('/api/messages', async (req, res) => {
 app.get('/api/pr-status', async (req, res) => {
   const { repo, pr } = req.query;
   
-  // Input validation
-  if (!repo || !pr) {
-    return res.status(400).json({ error: 'Missing required parameters: repo and pr are mandatory.' });
+  // Robust Input Validation
+  if (!repo || typeof repo !== 'string' || repo.trim() === '') {
+    return res.status(400).json({ error: 'Valid repository path is mandatory (e.g., owner/repo).' });
+  }
+  if (!pr || isNaN(parseInt(pr))) {
+    return res.status(400).json({ error: 'Valid PR number is mandatory.' });
   }
 
   const prCriticUrl = process.env.PR_CRITIC_URL || 'https://pr-critic-prod-production.up.railway.app';
   
   try {
-    const response = await axios.get(`${prCriticUrl}/api/reviews?repo=${repo}`);
-    // Ensure we parse pr as integer for comparison if needed
+    const response = await axios.get(`${prCriticUrl}/api/reviews?repo=${repo.trim()}`, {
+      timeout: 10000 // 10s timeout
+    });
+    
+    if (!Array.isArray(response.data)) {
+        throw new Error('Unexpected response format from PR Critic');
+    }
+
     const latestReview = response.data.find(r => r.pr == pr);
     
     if (latestReview) {
@@ -449,10 +458,14 @@ app.get('/api/pr-status', async (req, res) => {
         timestamp: latestReview.timestamp
       });
     }
-    res.status(404).json({ error: 'Review not found for the specified PR.' });
+    res.status(404).json({ error: `Review for PR #${pr} not found in repository ${repo}.` });
   } catch (err) {
-    console.error("PR Critic Integration Error:", err.message);
-    res.status(500).json({ error: 'PR Critic service is currently unavailable.' });
+    const errorMsg = err.response ? `API Error: ${err.response.status}` : err.message;
+    console.error("PR Critic Integration Error:", errorMsg);
+    res.status(503).json({ 
+        error: 'PR Critic service is currently unavailable.',
+        details: process.env.NODE_ENV === 'development' ? errorMsg : undefined
+    });
   }
 });
 
