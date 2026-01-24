@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock, MoreVertical } from 'lucide-react';
+import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock, Download, Image as ImageIcon } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 
@@ -16,15 +16,15 @@ function ChatApp() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatId, setChatId] = useState(localStorage.getItem('botche_chat_id') || 'default');
-  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'google/gemini-2.0-flash-exp:free');
+  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'deepseek/deepseek-chat');
   const [chats, setChats] = useState([]);
   const messagesEndRef = useRef(null);
 
   const models = [
-    { id: 'google/gemini-2.0-flash-exp:free', name: 'Gemini 2.0 Flash' },
-    { id: 'google/gemini-2.0-flash-lite-preview-02-05:free', name: 'Gemini 2.0 Lite' },
-    { id: 'deepseek/deepseek-chat:free', name: 'DeepSeek V3' },
-    { id: 'mistralai/mistral-7b-instruct:free', name: 'Mistral 7B' },
+    { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3 (SOTA)' },
+    { id: 'google/gemini-2.0-flash-001', name: 'Gemini 2.0 Flash' },
+    { id: 'google/gemini-2.0-flash-lite-001', name: 'Gemini 2.0 Lite' },
+    { id: 'mistralai/mistral-7b-instruct', name: 'Mistral 7B' },
   ];
 
   const handleModelChange = (e) => {
@@ -36,7 +36,7 @@ function ChatApp() {
   const speak = (text) => {
     if (!voiceEnabled) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(text.replace(/!\[.*\]\(.*\)/g, '')); // Remove markdown images from speech
     utterance.lang = 'pt-BR';
     utterance.rate = 0.9;
     window.speechSynthesis.speak(utterance);
@@ -97,9 +97,17 @@ function ChatApp() {
         }),
       });
       const data = await res.json();
-      setMessages(prev => [...prev, { role: 'assistant', content: data.response, mode: activeMode }]);
+      
+      const assistantMsg = { 
+        role: 'assistant', 
+        content: data.response, 
+        mode: activeMode,
+        imageUrl: data.imageUrl
+      };
+      
+      setMessages(prev => [...prev, assistantMsg]);
       speak(data.response);
-      fetchChats(); // Refresh history list
+      fetchChats(); 
     } catch (err) {
       console.error("Error sending message:", err);
       setMessages(prev => [...prev, { role: 'assistant', content: "Bah, deu um erro na lida! Tenta de novo, vivente.", mode: activeMode }]);
@@ -136,9 +144,17 @@ function ChatApp() {
     }
   };
 
+  const downloadImage = (url) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `botche-art-${Date.now()}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="app-container">
-      {/* Overlay for mobile sidebar */}
       {sidebarOpen && (
         <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)}></div>
       )}
@@ -161,35 +177,23 @@ function ChatApp() {
           <p className="sidebar-label">Histórico de Prosa</p>
           <div className="chat-list">
             {chats.length === 0 && <p className="empty-history">Nenhuma prosa ainda.</p>}
-            {chats.map(id => (
+            {[...new Set(['default', ...chats])].map(id => (
               <button 
                 key={id} 
                 className={`chat-item ${chatId === id ? 'active' : ''}`}
                 onClick={() => switchChat(id)}
               >
                 <MessageSquare size={14} />
-                <span className="chat-title">{id === 'default' ? 'Conversa Inicial' : 'Prosa Bagual'}</span>
+                <span className="chat-title">{id === 'default' ? 'Conversa Inicial' : 'Prosa Gaudéria'}</span>
               </button>
             ))}
           </div>
 
           <p className="sidebar-label" style={{ marginTop: '30px' }}>Configurações</p>
           
-          <div className="model-selector-container" style={{ margin: '10px 0' }}>
-            <label style={{ fontSize: '11px', color: '#888', textTransform: 'uppercase', display: 'block', marginBottom: '5px' }}>Modelo de IA</label>
-            <select 
-              value={selectedModel} 
-              onChange={handleModelChange}
-              style={{ 
-                width: '100%', 
-                background: '#222', 
-                color: '#fff', 
-                border: '1px solid #444', 
-                padding: '8px',
-                borderRadius: '6px',
-                fontSize: '13px'
-              }}
-            >
+          <div className="model-selector-container">
+            <label className="input-label">Motor de IA</label>
+            <select value={selectedModel} onChange={handleModelChange} className="select-input">
               {models.map(m => (
                 <option key={m.id} value={m.id}>{m.name}</option>
               ))}
@@ -245,12 +249,27 @@ function ChatApp() {
             </div>
           )}
           {messages.map((msg, i) => (
-            <div key={i} className={`message ${msg.role}`}>
-              {msg.role === 'assistant' ? (
-                <ReactMarkdown>{msg.content}</ReactMarkdown>
-              ) : (
-                msg.content
-              )}
+            <div key={i} className={`message ${msg.role} ${msg.imageUrl ? 'has-image' : ''}`}>
+              <div className="message-content">
+                {msg.role === 'assistant' ? (
+                  <ReactMarkdown 
+                    components={{
+                      img: ({node, ...props}) => (
+                        <div className="image-wrapper">
+                          <img {...props} alt="Botchê Art" loading="lazy" />
+                          <button className="download-btn" onClick={() => downloadImage(props.src)}>
+                            <Download size={16} />
+                          </button>
+                        </div>
+                      )
+                    }}
+                  >
+                    {msg.content}
+                  </ReactMarkdown>
+                ) : (
+                  msg.content
+                )}
+              </div>
             </div>
           ))}
           {loading && (

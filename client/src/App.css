@@ -45,7 +45,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 20px;
 }
 
 .sidebar-label {
@@ -70,7 +70,7 @@ body {
   gap: 12px;
   font-weight: 700;
   cursor: pointer;
-  margin-top: 10px;
+  margin-bottom: 20px;
   transition: all 0.2s;
   box-shadow: 0 4px 15px rgba(0, 155, 58, 0.2);
 }
@@ -111,6 +111,32 @@ body {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 225, 0, 0.2);
   color: var(--accent);
+}
+
+.model-selector-container {
+  margin: 15px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-label {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.3);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.select-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  outline: none;
+  cursor: pointer;
 }
 
 /* Main Chat Area */
@@ -175,13 +201,13 @@ body {
   border-radius: 20px;
   line-height: 1.7;
   font-size: 0.95rem;
-  animation: fadeIn 0.4s ease-out;
+  animation: messageSlide 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(15px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes messageSlide {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .message.user {
@@ -200,20 +226,58 @@ body {
   color: #e5e7eb;
 }
 
-/* Markdown Image styling */
-.message.assistant img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 16px;
+/* Image styling */
+.image-wrapper {
+  position: relative;
   margin-top: 15px;
-  display: block;
+  border-radius: 16px;
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  background: rgba(255, 255, 255, 0.02);
+  min-height: 200px;
 }
 
-.message.assistant p { margin-bottom: 12px; }
-.message.assistant p:last-child { margin-bottom: 0; }
-.message.assistant ul, .message.assistant ol { margin-left: 20px; margin-bottom: 12px; }
+.image-wrapper img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.image-wrapper:hover img {
+  transform: scale(1.02);
+}
+
+.download-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.3s;
+  transform: translateY(-10px);
+}
+
+.image-wrapper:hover .download-btn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.download-btn:hover {
+  background: var(--rs-green);
+  border-color: transparent;
+}
 
 /* Input Area */
 .input-area {
@@ -275,6 +339,11 @@ input {
   border: 1px solid rgba(255, 225, 0, 0.1);
 }
 
+.action-btn.active {
+  background: var(--accent);
+  color: black;
+}
+
 .action-btn:hover:not(:disabled) {
   background: rgba(255, 225, 0, 0.2);
   transform: scale(1.1) rotate(5deg);
@@ -290,6 +359,12 @@ input {
 .welcome-icon {
   font-size: 4rem;
   margin-bottom: 20px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 .welcome-screen h2 {
@@ -323,6 +398,23 @@ input {
   background: rgba(255, 255, 255, 0.1);
   border-color: var(--accent);
   color: white;
+}
+
+/* Loading Dots */
+.loading-dots span {
+  animation: blink 1.4s infinite both;
+  font-size: 2rem;
+  line-height: 0;
+  display: inline-block;
+  margin: 0 2px;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes blink {
+  0% { opacity: 0.2; }
+  20% { opacity: 1; }
+  100% { opacity: 0.2; }
 }
 
 /* Mobile Overrides */

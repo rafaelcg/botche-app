@@ -218,13 +218,28 @@ app.post('/api/chat', async (req, res) => {
     }
 
     // Handle Image Creation mode
-    if (responseText.toUpperCase().includes('GERANDO IMAGEM:')) {
-      const parts = responseText.split(/GERANDO IMAGEM:/i);
-      const imagePromptLine = parts[1].split('\n')[0].trim();
+    const hasImageIndicator = responseText.toUpperCase().includes('GERANDO IMAGEM:');
+    
+    if (hasImageIndicator || mode === 'creator') {
+      let imagePromptLine = "";
+      
+      if (hasImageIndicator) {
+        const parts = responseText.split(/GERANDO IMAGEM:/i);
+        imagePromptLine = parts[1].split('\n')[0].trim();
+      } else {
+        // Fallback: use user message as prompt if mode is creator but AI forgot the tag
+        imagePromptLine = message;
+      }
+
       imageUrl = await generateImage(imagePromptLine);
       
       const regex = new RegExp(`GERANDO IMAGEM:\\s*${imagePromptLine.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
-      responseText = responseText.replace(regex, `![Gaucho Art](${imageUrl})`);
+      
+      if (hasImageIndicator) {
+        responseText = responseText.replace(regex, `![Gaucho Art](${imageUrl})`);
+      } else {
+        responseText += `\n\n![Gaucho Art](${imageUrl})`;
+      }
     }
 
     // Save AI response
