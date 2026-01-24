@@ -299,18 +299,21 @@ input {
 }
 
 .action-btn {
-  background: transparent;
-  border: none;
+  background: rgba(255, 225, 0, 0.1);
+  border: 1px solid rgba(255, 225, 0, 0.2);
+  border-radius: 50%;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5px;
-  transition: transform 0.2s;
+  padding: 8px;
+  transition: all 0.2s;
 }
 
 .action-btn:hover:not(:disabled) {
-  transform: scale(1.1);
+  transform: scale(1.1) rotate(10deg);
+  background: rgba(255, 225, 0, 0.2);
+  border-color: var(--rs-yellow);
 }
 
 .message.assistant img {
