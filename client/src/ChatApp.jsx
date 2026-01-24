@@ -52,6 +52,10 @@ function ChatApp() {
   const [notes, setNotes] = useState(JSON.parse(localStorage.getItem('botche_notes') || '[]'));
   const [newNote, setNewNote] = useState('');
   const [isLexiconOpen, setIsLexiconOpen] = useState(false);
+  const [guestMessageCount, setGuestMessageCount] = useState(() => {
+    return parseInt(localStorage.getItem('botche_guest_count') || '0');
+  });
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const messagesEndRef = useRef(null);
 
   const saveNote = (e) => {
@@ -129,6 +133,12 @@ function ChatApp() {
     if (e) e.preventDefault();
     if (!input.trim() || loading) return;
 
+    // Guest limit check
+    if (!clerkUserId && guestMessageCount >= 10) {
+      setShowLoginPrompt(true);
+      return;
+    }
+
     const activeMode = forcedMode || mode;
     const userMsg = { role: 'user', content: input, mode: activeMode };
     setMessages(prev => [...prev, userMsg]);
@@ -159,6 +169,13 @@ function ChatApp() {
       setMessages(prev => [...prev, assistantMsg]);
       speak(data.response);
       fetchChats(); 
+
+      // Increment guest count if not logged in
+      if (!clerkUserId) {
+        const newCount = guestMessageCount + 1;
+        setGuestMessageCount(newCount);
+        localStorage.setItem('botche_guest_count', newCount.toString());
+      }
     } catch (err) {
       console.error("Error sending message:", err);
       setMessages(prev => [...prev, { role: 'assistant', content: "Bah, deu um erro na lida! Tenta de novo, vivente. O chimarrão entupiu a rede.", mode: activeMode }]);
@@ -442,6 +459,38 @@ function ChatApp() {
         </form>
       </main>
       <Lexicon isOpen={isLexiconOpen} onClose={() => setIsLexiconOpen(false)} />
+
+      {/* Login Prompt Modal for Guests */}
+      {showLoginPrompt && (
+        <div className="modal-overlay">
+          <div className="lexicon-modal login-prompt">
+            <div className="modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <Sparkles size={20} className="text-yellow-400" />
+                <h3>Bah, vivente!</h3>
+              </div>
+              <button onClick={() => setShowLoginPrompt(false)} className="close-btn"><X size={20} /></button>
+            </div>
+            <div className="lexicon-list" style={{ padding: '30px', textAlign: 'center' }}>
+              <div className="welcome-icon" style={{ fontSize: '3rem', marginBottom: '15px' }}>🧉</div>
+              <p style={{ color: '#eee', fontSize: '1.1rem', marginBottom: '20px', lineHeight: '1.6' }}>
+                Tu já mandou **10 mensagens** pro Botchê! Que tal conectar teu galpão pra gente continuar essa prosa e salvar todo o teu histórico?
+              </p>
+              <SignInButton mode="modal">
+                <button className="new-chat-btn" style={{ background: 'var(--rs-yellow)', color: 'black' }}>
+                  Conectar agora, tchê!
+                </button>
+              </SignInButton>
+              <button 
+                onClick={() => setShowLoginPrompt(false)} 
+                style={{ marginTop: '15px', background: 'transparent', border: 'none', color: '#666', cursor: 'pointer', fontSize: '0.9rem' }}
+              >
+                Depois eu faço isso...
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
