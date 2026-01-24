@@ -426,8 +426,9 @@ app.delete('/api/messages', async (req, res) => {
 
 app.get('/api/pr-status', async (req, res) => {
   const { repo, pr } = req.query;
+  const prCriticUrl = process.env.PR_CRITIC_URL || 'http://localhost:3000';
   try {
-    const response = await axios.get(`http://localhost:3000/api/reviews?repo=${repo}`);
+    const response = await axios.get(`${prCriticUrl}/api/reviews?repo=${repo}`);
     const latestReview = response.data.find(r => r.pr == pr);
     if (latestReview) {
       return res.json({ 
@@ -438,6 +439,7 @@ app.get('/api/pr-status', async (req, res) => {
     }
     res.status(404).json({ error: 'Review not found' });
   } catch (err) {
+    console.error("PR Critic Error:", err.message);
     res.status(500).json({ error: 'PR Critic unavailable' });
   }
 });
