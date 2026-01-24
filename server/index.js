@@ -53,7 +53,7 @@ const generateImage = async (prompt) => {
 
 // Summary Generator
 const generateSummary = async (firstMessage) => {
-  const summaryModel = "google/gemini-2.0-flash-lite-preview-02-05:free";
+  const summaryModel = "deepseek/deepseek-chat";
   const prompt = `Resuma a seguinte primeira mensagem de um chat em no máximo 3 palavras para ser o título da conversa. Retorne APENAS as palavras do título, sem aspas nem pontos.
   Mensagem: "${firstMessage}"`;
 
@@ -253,8 +253,9 @@ app.post('/api/chat', async (req, res) => {
     // OpenRouter's 400 error often comes from exceeding per-token limits or formatting issues.
     
     // Final consolidation: ensure no consecutive roles after slicing
-    let finalMessages = consolidatedMessages.length > 8 
-      ? [consolidatedMessages[0], ...consolidatedMessages.slice(-4)]
+    // Reduced history for free models to avoid 400 errors (context size vs safety overhead)
+    let finalMessages = consolidatedMessages.length > 6 
+      ? [consolidatedMessages[0], ...consolidatedMessages.slice(-2)]
       : consolidatedMessages;
 
     // Filter out messages with empty content which can cause 400 errors
@@ -271,13 +272,15 @@ app.post('/api/chat', async (req, res) => {
     });
     finalMessages = filteredMessages;
 
+    // Log the payload size and model to diagnose 400 errors
+    console.log(`Sending prosa to ${requestedModel || "default"} with ${finalMessages.length} messages.`);
+
     if (process.env.OPENROUTER_API_KEY) {
-      const selectedModel = requestedModel || process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free";
+      const selectedModel = requestedModel || process.env.OPENROUTER_MODEL || "deepseek/deepseek-chat";
       const fallbackModels = [
-        "google/gemini-2.0-pro-exp-02-05:free",
-        "google/gemini-2.0-flash-lite-preview-02-05:free",
-        "deepseek/deepseek-r1:free",
-        "google/gemini-2.0-flash-exp:free"
+        "deepseek/deepseek-chat",
+        "google/gemini-2.0-flash-001",
+        "google/gemini-2.0-flash-lite-001"
       ];
 
       console.log(`Using OpenRouter (${selectedModel}) for Botchê...`);

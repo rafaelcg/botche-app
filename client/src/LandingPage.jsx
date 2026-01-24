@@ -41,7 +41,7 @@ function LandingPage() {
             
             <p className="hero-subtitle">
               O assistente virtual mais bagual do Rio Grande. Do chimarrão ao costelão, 
-              o Botchê tá aqui pra te ajudar na lida com o motor do DeepSeek-V3.
+              o Botchê tá aqui pra te ajudar na lida com os melhores motores de IA: Gemini 2.0 e DeepSeek.
             </p>
             
             <div className="hero-actions">
@@ -105,8 +105,8 @@ function LandingPage() {
                 <span className="stat-label">Bagual</span>
               </div>
               <div className="stat-item">
-                <span className="stat-val">DeepSeek</span>
-                <span className="stat-label">Motor V3</span>
+                <span className="stat-val">Gemini 2.0</span>
+                <span className="stat-label">Motor Principal</span>
               </div>
             </div>
           </div>

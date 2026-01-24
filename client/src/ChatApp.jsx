@@ -3,6 +3,7 @@ import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, 
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 import SpeechToText from './SpeechToText';
+import Lexicon from './Lexicon';
 
 const API_URL = import.meta.env.PROD ? '/api' : 'http://localhost:3001/api';
 
@@ -29,6 +30,7 @@ function ChatApp() {
   const [chats, setChats] = useState([]);
   const [notes, setNotes] = useState(JSON.parse(localStorage.getItem('botche_notes') || '[]'));
   const [newNote, setNewNote] = useState('');
+  const [isLexiconOpen, setIsLexiconOpen] = useState(false);
   const messagesEndRef = useRef(null);
 
   const saveNote = (e) => {
@@ -47,10 +49,10 @@ function ChatApp() {
   };
 
   const models = [
-    { id: 'google/gemini-2.0-pro-exp-02-05:free', name: 'Gemini 2.0 Pro', desc: 'O mais potente (Free)', icon: <Sparkles size={14} /> },
-    { id: 'deepseek/deepseek-r1:free', name: 'DeepSeek R1', desc: 'Raciocínio avançado (Free)', icon: <Cpu size={14} /> },
-    { id: 'google/gemini-2.0-flash-lite-preview-02-05:free', name: 'Gemini Lite', desc: 'Leve e eficiente', icon: <Sparkles size={14} /> },
-    { id: 'google/gemini-2.0-flash-exp:free', name: 'Gemini 2.0 Flash', desc: 'Rápido e inteligente', icon: <Zap size={14} /> },
+    { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3 (SOTA)', desc: 'Raciocínio avançado', icon: <Cpu size={14} /> },
+    { id: 'google/gemini-2.0-flash-001', name: 'Gemini 2.0 Flash', desc: 'Rápido e inteligente', icon: <Zap size={14} /> },
+    { id: 'google/gemini-2.0-flash-lite-001', name: 'Gemini Lite', desc: 'Leve e eficiente', icon: <Sparkles size={14} /> },
+    { id: 'mistralai/mistral-7b-instruct', name: 'Mistral 7B', desc: 'Equilibrado', icon: <MessageSquare size={14} /> },
   ];
 
   const handleModelSelect = (modelId) => {
@@ -313,7 +315,11 @@ function ChatApp() {
             </div>
           </div>
           <div className="header-location">
-            Rio Grande do Sul • Brasil
+            <button className="lexicon-trigger" onClick={() => setIsLexiconOpen(true)} title="Dicionário">
+              <BookOpen size={18} />
+              <span>Léxico</span>
+            </button>
+            <span className="location-text">Rio Grande do Sul • Brasil</span>
           </div>
         </header>
 
@@ -393,6 +399,7 @@ function ChatApp() {
           </div>
         </form>
       </main>
+      <Lexicon isOpen={isLexiconOpen} onClose={() => setIsLexiconOpen(false)} />
     </div>
   );
 }

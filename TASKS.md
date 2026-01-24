@@ -40,5 +40,8 @@
 - [x] **Scrollbar Polish**: Added a custom, slim scrollbar for a more premium look.
 - [x] **Bug Fix**: Fixed a React reference error (missing `messagesEndRef`) and added a global `ErrorBoundary` for stability.
 - [x] **Context Optimization**: Aggressively pruned context to prevent OpenRouter 400 errors.
+- [x] **Safety Fix**: Implemented a secondary role-consolidation pass to ensure payload validity with strict models.
+- [x] **Gaucho Lexicon**: Added a dedicated dictionary component for regionalisms.
+- [x] **Landing Page**: Updated to reflect the latest multi-model engine (Gemini 2.0 + DeepSeek).
 
 **100/100 PRODUCTION READY. LIDA CONCLUÍDA.**

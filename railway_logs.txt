@@ -202,5 +202,8 @@
 --- RALPH SPRINT IMPROVEMENTS (Jan 24, 2026) ---
 - Fixed "messagesEndRef is not defined" error in ChatApp.jsx.
 - Implemented ErrorBoundary for better user experience on crashes.
-- Reduced context window to 4 messages + system prompt to avoid 400 Bad Request errors on free OpenRouter models.
-- Added explicit filtering for empty messages in the API payload.
+- Reduced context window to 2 messages + system prompt to avoid 400 Bad Request errors on free OpenRouter models.
+- Added a secondary role-consolidation pass to guarantee no consecutive roles in the payload.
+- Added payload logging to the server for better debugging of OpenRouter errors.
+- Explicitly set Gemini 2.0 Flash Lite as the primary default for reliability.
+
