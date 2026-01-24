@@ -176,18 +176,33 @@ app.post('/api/chat', async (req, res) => {
 
     // Consolidate consecutive messages with same role
     const consolidatedMessages = [];
-    messages.forEach((msg, idx) => {
-      if (idx > 0 && msg.role === consolidatedMessages[consolidatedMessages.length - 1].role) {
+    consolidatedMessages.push({ role: "system", content: effectiveSystemPrompt });
+    
+    recentHistory.forEach((msg, idx) => {
+      if (msg.role === consolidatedMessages[consolidatedMessages.length - 1].role) {
         consolidatedMessages[consolidatedMessages.length - 1].content += "\n" + msg.content;
       } else {
         consolidatedMessages.push({ ...msg });
       }
     });
 
+    if ("user" === consolidatedMessages[consolidatedMessages.length - 1].role) {
+      consolidatedMessages[consolidatedMessages.length - 1].content += "\n" + message;
+    } else {
+      consolidatedMessages.push({ role: "user", content: message });
+    }
+
+    // Limit context for free models to avoid 400 errors (OpenRouter/Gemini context limits)
+    // If the conversation is too long, we keep system prompt and last 5 messages
+    const finalMessages = consolidatedMessages.length > 10 
+      ? [consolidatedMessages[0], ...consolidatedMessages.slice(-5)]
+      : consolidatedMessages;
+
     if (process.env.OPENROUTER_API_KEY) {
       const selectedModel = requestedModel || process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free";
       const fallbackModels = [
         "google/gemini-2.0-flash-lite-preview-02-05:free",
+        "deepseek/deepseek-r1:free",
         "mistralai/mistral-7b-instruct:free",
         "google/gemini-2.0-flash-exp:free"
       ];
@@ -202,7 +217,7 @@ app.post('/api/chat', async (req, res) => {
         try {
           const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
             model: currentModel,
-            messages: consolidatedMessages
+            messages: finalMessages
           }, {
             headers: {
               "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,

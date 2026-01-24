@@ -19,6 +19,7 @@
 - [x] **OpenRouter Rate Limiting (429 Error)**: Fixed with model rotation and identification.
 - [x] **Rate Limiting**: Integrated `express-rate-limit`.
 - [x] **Image Loading**: Added placeholders and fixed replacement logic.
+- [x] **Context Optimization**: Fixed OpenRouter 400 errors by limiting history and consolidating roles.
 
 ## UI/UX Improvements
 - [x] **Landing Page Polish**: Revamped with modern aesthetic and animations.

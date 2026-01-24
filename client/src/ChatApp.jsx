@@ -23,7 +23,7 @@ function ChatApp() {
 
   const models = [
     { id: 'google/gemini-2.0-flash-exp:free', name: 'Gemini 2.0 Flash', desc: 'Rápido e inteligente', icon: <Zap size={14} /> },
-    { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3', desc: 'Raciocínio avançado', icon: <Cpu size={14} /> },
+    { id: 'deepseek/deepseek-r1:free', name: 'DeepSeek R1', desc: 'Raciocínio avançado (Free)', icon: <Cpu size={14} /> },
     { id: 'google/gemini-2.0-flash-lite-preview-02-05:free', name: 'Gemini Lite', desc: 'Leve e eficiente', icon: <Sparkles size={14} /> },
     { id: 'mistralai/mistral-7b-instruct:free', name: 'Mistral 7B', desc: 'Equilibrado', icon: <MessageSquare size={14} /> },
   ];
