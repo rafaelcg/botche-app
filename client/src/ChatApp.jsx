@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock } from 'lucide-react';
+import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock, MoreVertical } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 
@@ -104,12 +104,13 @@ function ChatApp() {
   };
 
   const clearHistory = async () => {
-    if (!confirm("Quer mesmo apagar tudo, tchê?")) return;
+    if (!confirm("Quer mesmo apagar tudo, tchê? Isso vai limpar todas as tuas prosas!")) return;
     try {
       await fetch(`${API_URL}/messages`, { method: 'DELETE' });
       setMessages([]);
       setChats([]);
       setChatId('default');
+      localStorage.setItem('botche_chat_id', 'default');
       setSidebarOpen(false);
     } catch (err) {
       console.error("Error clearing history:", err);
@@ -138,22 +139,22 @@ function ChatApp() {
         </button>
 
         <nav style={{ flex: 1, marginTop: '20px', overflowY: 'auto' }}>
-          <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '1px' }}>Histórico de Prosa</p>
+          <p className="sidebar-label">Histórico de Prosa</p>
           <div className="chat-list">
-            {chats.length === 0 && <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.2)', padding: '10px' }}>Nenhuma prosa ainda.</p>}
+            {chats.length === 0 && <p className="empty-history">Nenhuma prosa ainda.</p>}
             {chats.map(id => (
               <button 
                 key={id} 
                 className={`chat-item ${chatId === id ? 'active' : ''}`}
                 onClick={() => switchChat(id)}
               >
-                <Clock size={14} />
-                <span>{id === 'default' ? 'Conversa Inicial' : 'Prosa Antiga'}</span>
+                <MessageSquare size={14} />
+                <span className="chat-title">{id === 'default' ? 'Conversa Inicial' : 'Prosa Bagual'}</span>
               </button>
             ))}
           </div>
 
-          <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', marginTop: '30px', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '1px' }}>Configurações</p>
+          <p className="sidebar-label" style={{ marginTop: '30px' }}>Configurações</p>
           <button 
             className={`mode-btn ${voiceEnabled ? 'active' : ''}`}
             onClick={() => setVoiceEnabled(!voiceEnabled)}
@@ -164,7 +165,7 @@ function ChatApp() {
         </nav>
 
         <div className="sidebar-footer">
-          <button onClick={clearHistory} className="mode-btn" style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.7rem' }}>
+          <button onClick={clearHistory} className="clear-btn">
             <Trash2 size={14} />
             Limpar Tudo
           </button>
@@ -178,22 +179,28 @@ function ChatApp() {
               <Menu size={24} />
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#4ade80' }}></div>
-              <span style={{ fontWeight: '500', color: 'rgba(255,255,255,0.8)' }}>
+              <div className="status-dot"></div>
+              <span className="header-title">
                 {chatId === 'default' ? 'Papo de Galpão' : 'Prosa Criada'}
               </span>
             </div>
           </div>
-          <div className="header-location" style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.8rem' }}>
+          <div className="header-location">
             Rio Grande do Sul • Brasil
           </div>
         </header>
 
         <div className="messages-container">
           {messages.length === 0 && (
-            <div style={{ textAlign: 'center', marginTop: '100px', opacity: 0.5 }}>
-              <h2 style={{ marginBottom: '10px' }}>Bah, que silêncio, vivente!</h2>
-              <p>Puxe uma cadeira e vamos prosear.</p>
+            <div className="welcome-screen">
+              <div className="welcome-icon">🧉</div>
+              <h2>Bah, que silêncio, vivente!</h2>
+              <p>Puxe uma cadeira e vamos prosear sobre o Rio Grande.</p>
+              <div className="suggestion-chips">
+                <button onClick={() => setInput("Cria uma foto de um pôr do sol no pampa")}>Pôr do Sol no Pampa 🌅</button>
+                <button onClick={() => setInput("Como fazer o melhor chimarrão?")}>Dica de Mate 🧉</button>
+                <button onClick={() => setInput("Me conta uma história gaúcha")}>Conto Campeiro 📖</button>
+              </div>
             </div>
           )}
           {messages.map((msg, i) => (
@@ -206,8 +213,8 @@ function ChatApp() {
             </div>
           ))}
           {loading && (
-            <div className="message assistant" style={{ fontStyle: 'italic', opacity: 0.7 }}>
-              Digitando...
+            <div className="message assistant loading-dots">
+              <span>.</span><span>.</span><span>.</span>
             </div>
           )}
           <div ref={messagesEndRef} />
@@ -217,7 +224,7 @@ function ChatApp() {
           <div className="input-wrapper">
             <button 
               type="button" 
-              className="action-btn" 
+              className={`action-btn ${mode === 'creator' ? 'active' : ''}`}
               title="Gaucho Creator"
               onClick={() => handleSend(null, 'creator')}
               disabled={loading || !input.trim()}
