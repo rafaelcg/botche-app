@@ -424,6 +424,24 @@ app.delete('/api/messages', async (req, res) => {
   }
 });
 
+app.get('/api/pr-status', async (req, res) => {
+  const { repo, pr } = req.query;
+  try {
+    const response = await axios.get(`http://localhost:3000/api/reviews?repo=${repo}`);
+    const latestReview = response.data.find(r => r.pr == pr);
+    if (latestReview) {
+      return res.json({ 
+        score: latestReview.score, 
+        approved: latestReview.score >= 80,
+        content: latestReview.content 
+      });
+    }
+    res.status(404).json({ error: 'Review not found' });
+  } catch (err) {
+    res.status(500).json({ error: 'PR Critic unavailable' });
+  }
+});
+
 // Catch-all to serve index.html for React Router
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, '../client/dist/index.html'));
