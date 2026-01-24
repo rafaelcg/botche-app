@@ -17,6 +17,14 @@ function ChatApp() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatId, setChatId] = useState(localStorage.getItem('botche_chat_id') || 'default');
+  const [userId] = useState(() => {
+    let id = localStorage.getItem('botche_user_id');
+    if (!id) {
+      id = `user_${Math.random().toString(36).substring(2, 15)}`;
+      localStorage.setItem('botche_user_id', id);
+    }
+    return id;
+  });
   const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'google/gemini-2.0-pro-exp-02-05:free');
   const [chats, setChats] = useState([]);
   const [notes, setNotes] = useState(JSON.parse(localStorage.getItem('botche_notes') || '[]'));
@@ -53,7 +61,7 @@ function ChatApp() {
   const speak = (text) => {
     if (!voiceEnabled) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text.replace(/!\[.*\]\(.*\)/g, '')); // Remove markdown images from speech
+    const utterance = new SpeechSynthesisUtterance(text.replace(/!\[.*\]\(.*\)/g, '')); 
     utterance.lang = 'pt-BR';
     utterance.rate = 0.9;
     window.speechSynthesis.speak(utterance);
@@ -74,7 +82,7 @@ function ChatApp() {
 
   const fetchMessages = async () => {
     try {
-      const res = await fetch(`${API_URL}/messages?chat_id=${chatId}`);
+      const res = await fetch(`${API_URL}/messages?chat_id=${chatId}&user_id=${userId}`);
       const data = await res.json();
       setMessages(data);
     } catch (err) {
@@ -84,7 +92,7 @@ function ChatApp() {
 
   const fetchChats = async () => {
     try {
-      const res = await fetch(`${API_URL}/chats`);
+      const res = await fetch(`${API_URL}/chats?user_id=${userId}`);
       const data = await res.json();
       setChats(data);
     } catch (err) {
@@ -110,6 +118,7 @@ function ChatApp() {
           message: input, 
           mode: activeMode, 
           chat_id: chatId,
+          user_id: userId,
           model: selectedModel 
         }),
       });
@@ -150,7 +159,7 @@ function ChatApp() {
   const clearHistory = async () => {
     if (!confirm("Quer mesmo apagar tudo, tchê? Isso vai limpar todas as tuas prosas!")) return;
     try {
-      await fetch(`${API_URL}/messages`, { method: 'DELETE' });
+      await fetch(`${API_URL}/messages?user_id=${userId}`, { method: 'DELETE' });
       setMessages([]);
       setChats([]);
       setChatId('default');
@@ -165,7 +174,7 @@ function ChatApp() {
     e.stopPropagation();
     if (!confirm("Quer mesmo apagar essa prosa, vivente?")) return;
     try {
-      await fetch(`${API_URL}/messages?chat_id=${id}`, { method: 'DELETE' });
+      await fetch(`${API_URL}/messages?chat_id=${id}&user_id=${userId}`, { method: 'DELETE' });
       if (chatId === id) {
         setChatId('default');
         localStorage.setItem('botche_chat_id', 'default');
@@ -210,18 +219,18 @@ function ChatApp() {
           <p className="sidebar-label">Histórico de Prosa</p>
           <div className="chat-list">
             {chats.length === 0 && <p className="empty-history">Nenhuma prosa ainda.</p>}
-            {[...new Set(['default', ...chats])].map(id => (
+            {chats.map(chat => (
               <div 
-                key={id} 
-                className={`chat-item-wrapper ${chatId === id ? 'active' : ''}`}
-                onClick={() => switchChat(id)}
+                key={chat.id} 
+                className={`chat-item-wrapper ${chatId === chat.id ? 'active' : ''}`}
+                onClick={() => switchChat(chat.id)}
               >
                 <div className="chat-item-content">
                   <MessageSquare size={14} />
-                  <span className="chat-title">{id === 'default' ? 'Conversa Inicial' : `Prosa ${id.substring(id.length - 4)}`}</span>
+                  <span className="chat-title">{chat.title}</span>
                 </div>
-                {id !== 'default' && (
-                  <button className="delete-chat-mini" onClick={(e) => deleteChat(e, id)}>
+                {chat.id !== 'default' && (
+                  <button className="delete-chat-mini" onClick={(e) => deleteChat(e, chat.id)}>
                     <X size={12} />
                   </button>
                 )}
@@ -299,7 +308,7 @@ function ChatApp() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div className="status-dot"></div>
               <span className="header-title">
-                {chatId === 'default' ? 'Papo de Galpão' : 'Prosa Gaudéria'}
+                {chatId === 'default' ? 'Papo de Galpão' : (chats.find(c => c.id === chatId)?.title || 'Prosa Gaudéria')}
               </span>
             </div>
           </div>

@@ -51,6 +51,32 @@ const generateImage = async (prompt) => {
   return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&nologo=true`;
 };
 
+// Summary Generator
+const generateSummary = async (firstMessage) => {
+  const summaryModel = "google/gemini-2.0-flash-lite-preview-02-05:free";
+  const prompt = `Resuma a seguinte primeira mensagem de um chat em no máximo 3 palavras para ser o título da conversa. Retorne APENAS as palavras do título, sem aspas nem pontos.
+  Mensagem: "${firstMessage}"`;
+
+  try {
+    const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
+      model: summaryModel,
+      messages: [{ role: "user", content: prompt }]
+    }, {
+      headers: {
+        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://github.com/rafaelcg/botche-app",
+        "X-Title": "Botchê Assistant Summary"
+      },
+      timeout: 5000
+    });
+    return response.data.choices[0].message.content.trim();
+  } catch (err) {
+    console.error("Summary generation failed:", err.message);
+    return "Prosa Gaudéria";
+  }
+};
+
 // AI setup
 let model;
 if (process.env.GEMINI_API_KEY) {
@@ -60,28 +86,49 @@ if (process.env.GEMINI_API_KEY) {
 
 // Database initialization
 const initDb = async () => {
-  const queryText = `
-    CREATE TABLE IF NOT EXISTS messages (
-      id SERIAL PRIMARY KEY,
-      chat_id TEXT NOT NULL DEFAULT 'default',
-      role TEXT NOT NULL,
-      content TEXT NOT NULL,
-      mode TEXT NOT NULL DEFAULT 'standard',
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-  `;
   try {
-    await pool.query(queryText);
-    console.log('Database initialized');
-    // Migration: Add chat_id column if it doesn't exist
+    // 1. Messages table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS messages (
+        id SERIAL PRIMARY KEY,
+        chat_id TEXT NOT NULL DEFAULT 'default',
+        user_id TEXT NOT NULL DEFAULT 'guest',
+        role TEXT NOT NULL,
+        content TEXT NOT NULL,
+        mode TEXT NOT NULL DEFAULT 'standard',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    // 2. Chats table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS chats (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL DEFAULT 'guest',
+        title TEXT DEFAULT 'Nova Prosa',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    console.log('Database tables verified/created');
+
+    // Migrations
     await pool.query(`
       DO $$ 
       BEGIN 
         IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='messages' AND column_name='chat_id') THEN
           ALTER TABLE messages ADD COLUMN chat_id TEXT NOT NULL DEFAULT 'default';
         END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='messages' AND column_name='user_id') THEN
+          ALTER TABLE messages ADD COLUMN user_id TEXT NOT NULL DEFAULT 'guest';
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='chats' AND column_name='user_id') THEN
+          ALTER TABLE chats ADD COLUMN user_id TEXT NOT NULL DEFAULT 'guest';
+        END IF;
       END $$;
     `);
+    
+    console.log('Database migrations completed');
   } catch (err) {
     console.error('Error initializing database', err);
   }
@@ -95,12 +142,12 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/api/messages', async (req, res) => {
-  const { chat_id } = req.query;
+  const { chat_id, user_id = 'guest' } = req.query;
   try {
-    let query = 'SELECT * FROM messages';
-    let params = [];
+    let query = 'SELECT * FROM messages WHERE user_id = $1';
+    let params = [user_id];
     if (chat_id) {
-      query += ' WHERE chat_id = $1';
+      query += ' AND chat_id = $2';
       params.push(chat_id);
     }
     query += ' ORDER BY created_at ASC';
@@ -112,16 +159,17 @@ app.get('/api/messages', async (req, res) => {
 });
 
 app.get('/api/chats', async (req, res) => {
+  const { user_id = 'guest' } = req.query;
   try {
-    const result = await pool.query('SELECT DISTINCT chat_id FROM messages ORDER BY chat_id DESC');
-    res.json(result.rows.map(r => r.chat_id));
+    const result = await pool.query('SELECT id, title FROM chats WHERE user_id = $1 ORDER BY created_at DESC', [user_id]);
+    res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
 app.post('/api/chat', async (req, res) => {
-  const { message, mode, chat_id = 'default', model: requestedModel } = req.body;
+  const { message, mode, chat_id = 'default', user_id = 'guest', model: requestedModel } = req.body;
   
   const regionalismsText = Object.entries(regionalisms)
     .map(([term, definition]) => `${term.toUpperCase()}: ${definition}`)
@@ -146,14 +194,21 @@ app.post('/api/chat', async (req, res) => {
   }
 
   try {
-    const historyResult = await pool.query('SELECT role, content FROM messages WHERE chat_id = $1 ORDER BY created_at ASC', [chat_id]);
+    const historyResult = await pool.query('SELECT role, content FROM messages WHERE chat_id = $1 AND user_id = $2 ORDER BY created_at ASC', [chat_id, user_id]);
     const history = historyResult.rows.map(row => ({
       role: row.role === 'assistant' ? 'assistant' : 'user',
       content: row.content || ''
     })).filter(msg => msg.content.trim() !== '');
 
+    // Check if this is the first message for this chat to generate a title
+    const chatExists = await pool.query('SELECT 1 FROM chats WHERE id = $1', [chat_id]);
+    if (chatExists.rows.length === 0) {
+      const title = await generateSummary(message);
+      await pool.query('INSERT INTO chats (id, user_id, title) VALUES ($1, $2, $3)', [chat_id, user_id, title]);
+    }
+
     // Save user message
-    await pool.query('INSERT INTO messages (chat_id, role, content, mode) VALUES ($1, $2, $3, $4)', [chat_id, 'user', message, mode]);
+    await pool.query('INSERT INTO messages (chat_id, user_id, role, content, mode) VALUES ($1, $2, $3, $4, $5)', [chat_id, user_id, 'user', message, mode]);
 
     let responseText = "";
     let imageUrl = null;
@@ -307,7 +362,7 @@ app.post('/api/chat', async (req, res) => {
     }
 
     // Save AI response
-    await pool.query('INSERT INTO messages (chat_id, role, content, mode) VALUES ($1, $2, $3, $4)', [chat_id, 'assistant', responseText, mode]);
+    await pool.query('INSERT INTO messages (chat_id, user_id, role, content, mode) VALUES ($1, $2, $3, $4, $5)', [chat_id, user_id, 'assistant', responseText, mode]);
 
     res.json({ response: responseText, imageUrl });
   } catch (err) {
@@ -317,13 +372,15 @@ app.post('/api/chat', async (req, res) => {
 });
 
 app.delete('/api/messages', async (req, res) => {
-  const { chat_id } = req.query;
+  const { chat_id, user_id = 'guest' } = req.query;
   try {
     if (chat_id) {
-      await pool.query('DELETE FROM messages WHERE chat_id = $1', [chat_id]);
+      await pool.query('DELETE FROM messages WHERE chat_id = $1 AND user_id = $2', [chat_id, user_id]);
+      await pool.query('DELETE FROM chats WHERE id = $1 AND user_id = $2', [chat_id, user_id]);
       res.json({ message: `History for chat ${chat_id} cleared` });
     } else {
-      await pool.query('DELETE FROM messages');
+      await pool.query('DELETE FROM messages WHERE user_id = $1', [user_id]);
+      await pool.query('DELETE FROM chats WHERE user_id = $1', [user_id]);
       res.json({ message: 'All history cleared' });
     }
   } catch (err) {
