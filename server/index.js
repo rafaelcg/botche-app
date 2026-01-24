@@ -141,7 +141,7 @@ app.post('/api/chat', async (req, res) => {
           throw new Error("Invalid response from AI provider");
         }
       } catch (orError) {
-        console.error("OpenRouter Error Details:", orError.response?.data || orError.message);
+        console.error("OpenRouter Error Details:", JSON.stringify(orError.response?.data || orError.message));
         throw orError;
       }
     } else {
