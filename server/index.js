@@ -188,9 +188,11 @@ app.post('/api/chat', async (req, res) => {
   Example: 'GERANDO IMAGEM: A gaucho riding a horse during sunset in the pampa.'`;
 
   if (mode === 'churrasco') {
-    systemPrompt += ` You are currently focused on Churrasco.`;
+    systemPrompt += ` You are currently focused on Churrasco. Your responses should be seasoned with tips about meat, fire, and salt.`;
   } else if (mode === 'mate') {
-    systemPrompt += ` You are currently focused on Chimarrão.`;
+    systemPrompt += ` You are currently focused on Chimarrão. Your responses should be warm like a good mate and include tips on preparation.`;
+  } else if (mode === 'politicagem') {
+    systemPrompt += ` You are currently focused on Politicagem (Gaúcho politics/history). Discuss the Farroupilha values, pride, and the strength of the people.`;
   }
 
   try {

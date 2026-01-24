@@ -35,7 +35,9 @@
 - [x] **Multiple AI Models**: User can switch models in real-time.
 - [x] **Persistent Chat Sessions**: Create, switch, and save multiple prosas.
 - [x] **Voice Interaction**: Speech-to-Text integration for the message field.
-- [ ] **Guest Usage Limit**: Implement a limit of 10 messages for non-authenticated users with a friendly "call to login" flow.
+- [x] **Guest Usage Limit**: Implement a limit of 10 messages for non-authenticated users with a friendly "call to login" flow.
+- [x] **Specialty Modes**: Added specific AI modes for Churrasco, Mate, and Politicagem with a dynamic selector.
+- [x] **UI Polish**: Added Shadcn-like component structure for future scalability.
 - [x] **Gaucho Lexicon**: Expanded the regionalisms dictionary with 25+ new idiomatic expressions.
 - [x] **Gemini 2.0 Pro**: Added the latest Gemini 2.0 Pro experimental model to the selection.
 - [x] **Scrollbar Polish**: Added a custom, slim scrollbar for a more premium look.

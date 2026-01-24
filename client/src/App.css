@@ -527,6 +527,64 @@ body {
   transition: all 0.3s;
 }
 
+.mode-toggle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.mode-toggle-btn:hover {
+  transform: scale(1.1);
+}
+
+.specialty-selector {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeInDown 0.3s ease-out;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.specialty-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ccc;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.specialty-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.specialty-pill.active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: black;
+  box-shadow: 0 4px 15px var(--accent-color);
+}
+
 .input-wrapper:focus-within {
   border-color: var(--accent);
   background: rgba(255, 255, 255, 0.08);

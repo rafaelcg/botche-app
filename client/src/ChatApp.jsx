@@ -26,6 +26,7 @@ function ChatApp() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [mode, setMode] = useState('standard');
+  const [showModeSelector, setShowModeSelector] = useState(false);
   const [loading, setLoading] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -97,6 +98,14 @@ function ChatApp() {
     { id: 'google/gemini-2.0-flash-001', name: 'Gemini 2.0 Flash', desc: 'Rápido e inteligente', icon: <Zap size={14} /> },
     { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3', desc: 'Raciocínio avançado', icon: <Sparkles size={14} /> },
     { id: 'mistralai/mistral-7b-instruct', name: 'Mistral 7B', desc: 'Equilibrado', icon: <MessageSquare size={14} /> },
+  ];
+
+  const specialtyModes = [
+    { id: 'standard', name: 'Padrão', icon: '🧉', color: 'var(--rs-green)' },
+    { id: 'churrasco', name: 'Assado', icon: '🔥', color: 'var(--rs-red)' },
+    { id: 'mate', name: 'Chimarrão', icon: '🍃', color: '#4ade80' },
+    { id: 'politicagem', name: 'Politicagem', icon: '📜', color: 'var(--rs-yellow)' },
+    { id: 'creator', name: 'Artesão', icon: '🎨', color: '#fb923c' },
   ];
 
   const handleModelSelect = (modelId) => {
@@ -450,23 +459,39 @@ function ChatApp() {
         </div>
 
         <form className="input-area" onSubmit={handleSend}>
+          {showModeSelector && (
+            <div className="specialty-selector">
+              {specialtyModes.map(m => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={`specialty-pill ${mode === m.id ? 'active' : ''}`}
+                  onClick={() => { setMode(m.id); setShowModeSelector(false); }}
+                  style={{ '--accent-color': m.color }}
+                >
+                  <span className="pill-icon">{m.icon}</span>
+                  <span className="pill-name">{m.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="input-wrapper">
+            <button 
+              type="button"
+              className={`mode-toggle-btn ${mode !== 'standard' ? 'active' : ''}`}
+              onClick={() => setShowModeSelector(!showModeSelector)}
+              title="Mudar Modo de Resposta"
+              style={{ background: specialtyModes.find(m => m.id === mode)?.color + '22', border: '1px solid ' + specialtyModes.find(m => m.id === mode)?.color + '44' }}
+            >
+              {specialtyModes.find(m => m.id === mode)?.icon}
+            </button>
             <SpeechToText 
               onTranscript={(text) => setInput(prev => prev ? `${prev} ${text}` : text)} 
               disabled={loading} 
             />
-            <button 
-              type="button" 
-              className={`action-btn ${mode === 'creator' ? 'active' : ''}`}
-              title="Gaucho Creator"
-              onClick={() => handleSend(null, 'creator')}
-              disabled={loading || !input.trim()}
-            >
-              <Palette size={20} color={input.trim() ? "#fde047" : "#666"} />
-            </button>
             <input 
               type="text" 
-              placeholder="Fala aí, tchê..." 
+              placeholder={mode === 'creator' ? "Descreve a arte que tu quer..." : "Fala aí, tchê..."} 
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={loading}
