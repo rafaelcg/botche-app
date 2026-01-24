@@ -29,7 +29,31 @@ const regionalisms = {
   "pedir cancha": "Pedir licença ou espaço.",
   "quebra-galho": "Solução improvisada.",
   "dar de veda": "Ignorar, não dar bola.",
-  "arrastar a asa": "Paquerar, estar interessado em alguém."
+  "arrastar a asa": "Paquerar, estar interessado em alguém.",
+  "campo fora": "Estar por fora, não saber de algo.",
+  "ficar de queixo caído": "Ficar muito surpreso.",
+  "metido a sebo": "Pessoa arrogante ou pretensiosa.",
+  "não se fresqueie": "Não invente moda, não seja chato.",
+  "que nem pinto no lixo": "Estar muito feliz e satisfeito.",
+  "tirar o cavalinho da chuva": "Desistir de algo que não vai acontecer.",
+  "dar com os burros n'água": "Fracassar em um plano.",
+  "está no papo": "Algo que já está garantido.",
+  "fazer uma vaquinha": "Reunir dinheiro entre várias pessoas.",
+  "levar um fora": "Ser rejeitado em uma paquera.",
+  "pisar em ovos": "Agir com muito cuidado.",
+  "segurar a onda": "Aguentar uma situação difícil.",
+  "tô na área": "Cheguei, estou presente.",
+  "um sol para cada um": "Calor muito intenso.",
+  "vaca não dá leite, se tira": "Lição sobre esforço e trabalho.",
+  "cada macaco no seu galho": "Cada um no seu lugar ou função.",
+  "matar a cobra e mostrar o pau": "Provar o que se diz.",
+  "nem que a vaca tussa": "De jeito nenhum.",
+  "onde o vento faz a curva": "Lugar muito longe.",
+  "pôr as barbas de molho": "Ficar em alerta.",
+  "queimar as pestanas": "Estudar ou ler muito.",
+  "soltar os cachorros": "Ficar bravo e reclamar.",
+  "trocar as bolas": "Se confundir.",
+  "ver passarinho verde": "Estar muito feliz, geralmente apaixonado."
 };
 
 module.exports = regionalisms;

@@ -32,5 +32,8 @@
 - [x] **Multiple AI Models**: User can switch models in real-time.
 - [x] **Persistent Chat Sessions**: Create, switch, and save multiple prosas.
 - [x] **Voice Interaction**: Speech-to-Text integration for the message field.
+- [x] **Gaucho Lexicon**: Expanded the regionalisms dictionary with 25+ new idiomatic expressions.
+- [x] **Gemini 2.0 Pro**: Added the latest Gemini 2.0 Pro experimental model to the selection.
+- [x] **Scrollbar Polish**: Added a custom, slim scrollbar for a more premium look.
 
 **100/100 PRODUCTION READY. LIDA CONCLUÍDA.**

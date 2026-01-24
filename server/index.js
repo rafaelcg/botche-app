@@ -201,9 +201,9 @@ app.post('/api/chat', async (req, res) => {
     if (process.env.OPENROUTER_API_KEY) {
       const selectedModel = requestedModel || process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free";
       const fallbackModels = [
+        "google/gemini-2.0-pro-exp-02-05:free",
         "google/gemini-2.0-flash-lite-preview-02-05:free",
         "deepseek/deepseek-r1:free",
-        "mistralai/mistral-7b-instruct:free",
         "google/gemini-2.0-flash-exp:free"
       ];
 
