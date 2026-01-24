@@ -13,6 +13,7 @@
 - [x] **Fallback System**: Automatic model rotation and direct Gemini fallback for reliability.
 - [x] **Chat Management**: Ability to delete individual prosas from the sidebar.
 - [x] **Health Monitoring**: Added /health endpoint for Railway uptime checks.
+- [x] **Speech-to-Text (STT)**: Voice typing for hands-free gauging!
 
 ## Technical Debt / Bugs
 - [x] **OpenRouter Rate Limiting (429 Error)**: Fixed with model rotation and identification.
@@ -23,11 +24,12 @@
 - [x] **Landing Page Polish**: Revamped with modern aesthetic and animations.
 - [x] **Message Bubble Polish**: Premium styling with glassmorphism.
 - [x] **Welcome Screen**: Helpful suggestions for new users.
+- [x] **UI Polish**: Cleaned up sidebar buttons and settings layout.
 
 ## Features (Production Ready)
 - [x] **Image Generation**: Fully automated and bulletproof fallback.
 - [x] **Multiple AI Models**: User can switch models in real-time.
 - [x] **Persistent Chat Sessions**: Create, switch, and save multiple prosas.
-- [x] **Voice Interaction**: Added Speech-to-Text (STT) for hands-free gauging!
+- [x] **Voice Interaction**: Speech-to-Text integration for the message field.
 
 **100/100 PRODUCTION READY. LIDA CONCLUÍDA.**
