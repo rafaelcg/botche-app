@@ -327,14 +327,17 @@ function ChatApp() {
                 {msg.role === 'assistant' ? (
                   <ReactMarkdown 
                     components={{
-                      img: ({node, ...props}) => (
-                        <div className="image-wrapper">
-                          <img {...props} alt="Botchê Art" loading="lazy" />
-                          <button className="download-btn" onClick={() => downloadImage(props.src)}>
-                            <Download size={16} />
-                          </button>
-                        </div>
-                      )
+                      img: ({node, ...props}) => {
+                        return (
+                          <div className="image-wrapper">
+                            <div className="image-skeleton">Carregando obra de arte...</div>
+                            <img {...props} alt="Botchê Art" loading="lazy" onLoad={(e) => e.target.previousSibling.style.display = 'none'} />
+                            <button className="download-btn" onClick={() => downloadImage(props.src)}>
+                              <Download size={16} />
+                            </button>
+                          </div>
+                        );
+                      }
                     }}
                   >
                     {msg.content}

@@ -439,6 +439,19 @@ body {
   min-height: 200px;
 }
 
+.image-skeleton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.8rem;
+  font-style: italic;
+  animation: pulse 1.5s infinite;
+}
+
 .image-wrapper img {
   width: 100%;
   height: auto;
