@@ -15,9 +15,9 @@
 ## UI/UX Improvements
 - [ ] **Landing Page Polish**: Make the hero section more punchy.
 - [ ] **Animations**: Add smooth transitions between modes.
-- [ ] **Message Bubble Polish**: Better styling for code blocks or long lists.
+- [x] **Message Bubble Polish**: Better styling for code blocks or long lists.
 
 ## Features (Production Ready)
-- [ ] **Image Generation**: "Gaucho Creator" mode to generate southern-themed images.
+- [x] **Image Generation**: "Gaucho Creator" mode to generate southern-themed images.
 - [ ] **Multiple AI Models**: Allow user to choose the model in settings.
 - [ ] **Persistent User Sessions**: Proper user login/accounts.

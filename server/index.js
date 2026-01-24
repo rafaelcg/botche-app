@@ -108,10 +108,12 @@ app.post('/api/chat', async (req, res) => {
     systemPrompt += ` You are now in 'Churrasco Master' mode. Provide expert tips on Brazilian Southern BBQ (fogo de chão, cuts of meat like costelão, vazio, and picanha). Remind the user that real gaucho BBQ only uses coarse salt (sal grosso).`;
   } else if (mode === 'mate') {
     systemPrompt += ` You are now in 'Mate Guru' mode. Provide expert advice on preparing the perfect Chimarrão. Talk about 'erva-mate' quality, water temperature (never boiling, 70-80°C), and the importance of the 'bomba' and 'cuia'.`;
+  } else if (mode === 'creator') {
+    systemPrompt += ` You are now in 'Gaucho Creator' mode. Your goal is to describe a beautiful Gaucho-themed image based on the user's request. Start your response with the text 'GERANDO IMAGEM:' followed by a short English prompt (max 50 words) that describes the scene visually, then give a friendly response in Gaucho Portuguese.`;
   }
 
   try {
-    const result = await pool.query('SELECT role, content FROM messages ORDER BY created_at ASC LIMIT 10');
+    const result = await pool.query('SELECT role, content, mode FROM messages ORDER BY created_at ASC');
     const history = result.rows.map(row => ({
       role: row.role === 'assistant' ? 'assistant' : 'user',
       content: row.content || ''
@@ -121,6 +123,7 @@ app.post('/api/chat', async (req, res) => {
     await pool.query('INSERT INTO messages (role, content, mode) VALUES ($1, $2, $3)', ['user', message, mode]);
 
     let responseText = "";
+    let imageUrl = null;
     
     // Construct messages array for provider
     const messages = [
@@ -172,10 +175,19 @@ app.post('/api/chat', async (req, res) => {
       responseText = result.response.text();
     }
 
+    // Handle Image Creation mode
+    if (mode === 'creator' && responseText.includes('GERANDO IMAGEM:')) {
+      const parts = responseText.split('GERANDO IMAGEM:');
+      const imagePromptLine = parts[1].split('\n')[0].trim();
+      imageUrl = await generateImage(imagePromptLine);
+      // Append image URL to response for the client
+      responseText = responseText.replace(`GERANDO IMAGEM:${imagePromptLine}`, `![Gaucho Art](${imageUrl})`);
+    }
+
     // Save AI response
     await pool.query('INSERT INTO messages (role, content, mode) VALUES ($1, $2, $3)', ['assistant', responseText, mode]);
 
-    res.json({ response: responseText });
+    res.json({ response: responseText, imageUrl });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Erro ao processar o chimarrão... digo, o chat.' });

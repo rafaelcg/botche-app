@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Flame, Coffee, MessageSquare, Trash2, ShieldCheck, Volume2, VolumeX, Menu, X } from 'lucide-react';
+import { Send, Flame, Coffee, MessageSquare, Trash2, ShieldCheck, Volume2, VolumeX, Menu, X, Palette } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 
@@ -136,6 +136,13 @@ function ChatApp() {
             <Coffee size={18} color="#009b3a" />
             Mate Guru
           </button>
+          <button 
+            className={`mode-btn ${mode === 'creator' ? 'active' : ''}`}
+            onClick={() => selectMode('creator')}
+          >
+            <Palette size={18} color="#fde047" />
+            Gaucho Creator
+          </button>
 
           <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', marginTop: '30px', marginBottom: '15px', textTransform: 'uppercase', letterSpacing: '1px' }}>Configurações</p>
           <button 
@@ -164,7 +171,7 @@ function ChatApp() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#4ade80' }}></div>
               <span style={{ fontWeight: '500', color: 'rgba(255,255,255,0.8)' }}>
-                {mode === 'standard' ? 'Papo de Galpão' : mode === 'churrasco' ? 'Assando o Costelão' : 'Preparando o Mate'}
+                {mode === 'standard' ? 'Papo de Galpão' : mode === 'churrasco' ? 'Assando o Costelão' : mode === 'mate' ? 'Preparando o Mate' : 'Criando Arte Gaúcha'}
               </span>
             </div>
           </div>
