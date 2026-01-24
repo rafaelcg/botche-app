@@ -24,17 +24,23 @@ function LandingPage() {
             <div className="s-red"></div>
             <div className="s-yellow"></div>
           </div>
+          <div className="hero-badge">A revolução gaúcha chegou na IA</div>
           <h1 className="hero-title">A Inteligência Artificial que fala a <span>tua língua</span>.</h1>
           <p className="hero-subtitle">
             O assistente virtual mais bagual do Rio Grande. Do chimarrão ao costelão, 
-            o Botchê tá aqui pra te ajudar na lida.
+            o Botchê tá aqui pra te ajudar na lida, tchê!
           </p>
-          <button className="cta-btn" onClick={() => navigate('/chat')}>
-            Começar a Prosear <ArrowRight size={20} />
-          </button>
+          <div className="hero-ctas">
+            <button className="cta-btn primary" onClick={() => navigate('/chat')}>
+              Começar a Prosear <ArrowRight size={20} />
+            </button>
+            <button className="cta-btn secondary" onClick={() => document.getElementById('features').scrollIntoView({ behavior: 'smooth' })}>
+              Ver Funcionalidades
+            </button>
+          </div>
         </section>
 
-        <section className="features">
+        <section className="features" id="features">
           <div className="feature-card">
             <Coffee className="f-icon" color="#009b3a" />
             <h3>Mate Guru</h3>

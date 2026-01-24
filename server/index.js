@@ -132,14 +132,16 @@ app.post('/api/chat', async (req, res) => {
   Here is your Regionalisms Dictionary to ensure authenticity:
   ${regionalismsText}
   
-  Be friendly, hospitable, and proud. Always use some of these expressions in every response.`;
+  Be friendly, hospitable, and proud. Always use some of these expressions in every response.
+  
+  IMAGE GENERATION: If the user asks for an image, a photo, a drawing, or to "create" something visual, you MUST generate a visual description.
+  To generate an image, you MUST start a line with 'GERANDO IMAGEM:' followed by a short, highly detailed English prompt (max 60 words) describing the scene. 
+  Example: 'GERANDO IMAGEM: A gaucho riding a horse during sunset in the pampa.'`;
 
   if (mode === 'churrasco') {
-    systemPrompt += ` You are now in 'Churrasco Master' mode. Provide expert tips on Brazilian Southern BBQ (fogo de chão, cuts of meat like costelão, vazio, and picanha). Remind the user that real gaucho BBQ only uses coarse salt (sal grosso).`;
+    systemPrompt += ` You are currently focused on Churrasco.`;
   } else if (mode === 'mate') {
-    systemPrompt += ` You are now in 'Mate Guru' mode. Provide expert advice on preparing the perfect Chimarrão. Talk about 'erva-mate' quality, water temperature (never boiling, 70-80°C), and the importance of the 'bomba' and 'cuia'.`;
-  } else if (mode === 'creator') {
-    systemPrompt += ` You are now in 'Gaucho Creator' mode. Your goal is to describe a beautiful Gaucho-themed image based on the user's request. Start your response with the text 'GERANDO IMAGEM:' followed by a short English prompt (max 50 words) that describes the scene visually, then give a friendly response in Gaucho Portuguese.`;
+    systemPrompt += ` You are currently focused on Chimarrão.`;
   }
 
   try {
@@ -215,13 +217,11 @@ app.post('/api/chat', async (req, res) => {
     }
 
     // Handle Image Creation mode
-    if (responseText.includes('GERANDO IMAGEM:')) {
-      const parts = responseText.split('GERANDO IMAGEM:');
+    if (responseText.toUpperCase().includes('GERANDO IMAGEM:')) {
+      const parts = responseText.split(/GERANDO IMAGEM:/i);
       const imagePromptLine = parts[1].split('\n')[0].trim();
       imageUrl = await generateImage(imagePromptLine);
       
-      // Use RegExp to replace the entire line starting with GERANDO IMAGEM:
-      // This handles varying spaces or characters after the colon
       const regex = new RegExp(`GERANDO IMAGEM:\\s*${imagePromptLine.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
       responseText = responseText.replace(regex, `![Gaucho Art](${imageUrl})`);
     }

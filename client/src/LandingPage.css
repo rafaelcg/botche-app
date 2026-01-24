@@ -76,6 +76,58 @@
 
 .hero-title span {
   color: #009b3a;
+  position: relative;
+  white-space: nowrap;
+}
+
+.hero-title span::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: #fde047;
+  opacity: 0.3;
+  z-index: -1;
+  transform: skewX(-15deg);
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  background: rgba(0, 155, 58, 0.1);
+  border: 1px solid rgba(0, 155, 58, 0.2);
+  color: #009b3a;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.hero-ctas {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.cta-btn.primary {
+  background: #da121a;
+  box-shadow: 0 10px 20px rgba(218, 18, 26, 0.2);
+}
+
+.cta-btn.secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.cta-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
 }
 
 .hero-subtitle {
@@ -87,7 +139,6 @@
 }
 
 .cta-btn {
-  background: #da121a;
   color: white;
   padding: 1rem 2.5rem;
   border-radius: 9999px;
@@ -98,13 +149,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 auto;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
 .cta-btn:hover {
   transform: scale(1.05);
-  box-shadow: 0 10px 30px rgba(218, 18, 26, 0.4);
 }
 
 .features {

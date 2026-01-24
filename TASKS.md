@@ -13,7 +13,7 @@
 - [x] **Rate Limiting**: Added `express-rate-limit` to prevent abuse.
 
 ## UI/UX Improvements
-- [ ] **Landing Page Polish**: Make the hero section more punchy.
+- [x] **Landing Page Polish**: Make the hero section more punchy. (Improved layout, added badges and secondary CTA)
 - [ ] **Animations**: Add smooth transitions between modes.
 - [x] **Message Bubble Polish**: Better styling for code blocks or long lists.
 
