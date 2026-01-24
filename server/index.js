@@ -120,7 +120,7 @@ app.get('/api/chats', async (req, res) => {
 });
 
 app.post('/api/chat', async (req, res) => {
-  const { message, mode, chat_id = 'default' } = req.body;
+  const { message, mode, chat_id = 'default', model: requestedModel } = req.body;
   
   const regionalismsText = Object.entries(regionalisms)
     .map(([term, definition]) => `${term.toUpperCase()}: ${definition}`)
@@ -174,7 +174,8 @@ app.post('/api/chat', async (req, res) => {
     ].filter(msg => msg.content && msg.content.trim() !== '');
 
     if (process.env.OPENROUTER_API_KEY) {
-      console.log(`Using OpenRouter (${process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-exp:free'}) for Botchê...`);
+      const selectedModel = requestedModel || process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free";
+      console.log(`Using OpenRouter (${selectedModel}) for Botchê...`);
       try {
         // Sort out roles to avoid consecutive user messages (some APIs are strict)
         const consolidatedMessages = [];
@@ -187,7 +188,7 @@ app.post('/api/chat', async (req, res) => {
         });
 
         const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
-          model: process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
+          model: selectedModel,
           messages: consolidatedMessages
         }, {
           headers: {

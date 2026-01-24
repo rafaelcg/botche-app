@@ -16,8 +16,22 @@ function ChatApp() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatId, setChatId] = useState(localStorage.getItem('botche_chat_id') || 'default');
+  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'google/gemini-2.0-flash-exp:free');
   const [chats, setChats] = useState([]);
   const messagesEndRef = useRef(null);
+
+  const models = [
+    { id: 'google/gemini-2.0-flash-exp:free', name: 'Gemini 2.0 Flash' },
+    { id: 'google/gemini-2.0-flash-lite-preview-02-05:free', name: 'Gemini 2.0 Lite' },
+    { id: 'deepseek/deepseek-chat:free', name: 'DeepSeek V3' },
+    { id: 'mistralai/mistral-7b-instruct:free', name: 'Mistral 7B' },
+  ];
+
+  const handleModelChange = (e) => {
+    const model = e.target.value;
+    setSelectedModel(model);
+    localStorage.setItem('botche_model', model);
+  };
 
   const speak = (text) => {
     if (!voiceEnabled) return;
@@ -75,7 +89,12 @@ function ChatApp() {
       const res = await fetch(`${API_URL}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: input, mode: activeMode, chat_id: chatId }),
+        body: JSON.stringify({ 
+          message: input, 
+          mode: activeMode, 
+          chat_id: chatId,
+          model: selectedModel 
+        }),
       });
       const data = await res.json();
       setMessages(prev => [...prev, { role: 'assistant', content: data.response, mode: activeMode }]);
@@ -155,6 +174,28 @@ function ChatApp() {
           </div>
 
           <p className="sidebar-label" style={{ marginTop: '30px' }}>Configurações</p>
+          
+          <div className="model-selector-container" style={{ margin: '10px 0' }}>
+            <label style={{ fontSize: '11px', color: '#888', textTransform: 'uppercase', display: 'block', marginBottom: '5px' }}>Modelo de IA</label>
+            <select 
+              value={selectedModel} 
+              onChange={handleModelChange}
+              style={{ 
+                width: '100%', 
+                background: '#222', 
+                color: '#fff', 
+                border: '1px solid #444', 
+                padding: '8px',
+                borderRadius: '6px',
+                fontSize: '13px'
+              }}
+            >
+              {models.map(m => (
+                <option key={m.id} value={m.id}>{m.name}</option>
+              ))}
+            </select>
+          </div>
+
           <button 
             className={`mode-btn ${voiceEnabled ? 'active' : ''}`}
             onClick={() => setVoiceEnabled(!voiceEnabled)}

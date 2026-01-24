@@ -19,5 +19,5 @@
 
 ## Features (Production Ready)
 - [x] **Image Generation**: "Gaucho Creator" mode to generate southern-themed images.
-- [ ] **Multiple AI Models**: Allow user to choose the model in settings.
+- [x] **Multiple AI Models**: Allow user to choose the model in settings. (Implemented Gemini Flash/Lite, DeepSeek, and Mistral)
 - [ ] **Persistent User Sessions**: Proper user login/accounts.
