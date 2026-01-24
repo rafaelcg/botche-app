@@ -206,4 +206,6 @@
 - Added a secondary role-consolidation pass to guarantee no consecutive roles in the payload.
 - Added payload logging to the server for better debugging of OpenRouter errors.
 - Explicitly set Gemini 2.0 Flash Lite as the primary default for reliability.
+- Implemented a rigorous role-alternation pass in the server payload constructor to prevent "Bad Request" errors on strict models (OpenRouter/DeepSeek).
+- Added Gemini 2.0 Flash Lite to the UI model selector for better user choice on high-traffic days.
 

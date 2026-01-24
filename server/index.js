@@ -7,6 +7,7 @@ const { Pool } = require('pg');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const axios = require('axios');
 const rateLimit = require('express-rate-limit');
+const { ClerkExpressWithAuth } = require('@clerk/clerk-sdk-node');
 const regionalisms = require('./regionalisms');
 
 const path = require('path');
@@ -34,6 +35,9 @@ const limiter = rateLimit({
 
 // Apply limiter to chat route
 app.use('/api/chat', limiter);
+
+// Clerk Auth Middleware
+app.use(ClerkExpressWithAuth());
 
 // Static files from React build
 app.use(express.static(path.join(__dirname, '../client/dist')));
@@ -142,7 +146,8 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/api/messages', async (req, res) => {
-  const { chat_id, user_id = 'guest' } = req.query;
+  const { chat_id } = req.query;
+  const user_id = req.auth?.userId || req.query.user_id || 'guest';
   try {
     let query = 'SELECT * FROM messages WHERE user_id = $1';
     let params = [user_id];
@@ -159,7 +164,7 @@ app.get('/api/messages', async (req, res) => {
 });
 
 app.get('/api/chats', async (req, res) => {
-  const { user_id = 'guest' } = req.query;
+  const user_id = req.auth?.userId || req.query.user_id || 'guest';
   try {
     const result = await pool.query('SELECT id, title FROM chats WHERE user_id = $1 ORDER BY created_at DESC', [user_id]);
     res.json(result.rows);
@@ -169,7 +174,8 @@ app.get('/api/chats', async (req, res) => {
 });
 
 app.post('/api/chat', async (req, res) => {
-  const { message, mode, chat_id = 'default', user_id = 'guest', model: requestedModel } = req.body;
+  const { message, mode, chat_id = 'default', model: requestedModel } = req.body;
+  const user_id = req.auth?.userId || req.body.user_id || 'guest';
   
   const regionalismsText = Object.entries(regionalisms)
     .map(([term, definition]) => `${term.toUpperCase()}: ${definition}`)
@@ -280,7 +286,37 @@ app.post('/api/chat', async (req, res) => {
         filteredMessages.push(msg);
       }
     });
-    finalMessages = filteredMessages;
+
+    // Final safety: ensure alternate user/assistant roles (many strict models require this)
+    // Always starts with system, then should be user -> assistant -> user
+    const alternatingMessages = [];
+    if (filteredMessages[0].role === 'system') {
+      alternatingMessages.push(filteredMessages[0]);
+    } else {
+      alternatingMessages.push({ role: 'system', content: effectiveSystemPrompt });
+    }
+
+    let expectedRole = 'user';
+    for (let i = 0; i < filteredMessages.length; i++) {
+      const msg = filteredMessages[i];
+      if (msg.role === 'system') continue;
+      
+      if (msg.role === expectedRole) {
+        alternatingMessages.push(msg);
+        expectedRole = expectedRole === 'user' ? 'assistant' : 'user';
+      } else {
+        // Skip or handle out-of-order role if needed
+        console.log(`Role mismatch in sequence: expected ${expectedRole}, got ${msg.role}. Skipping.`);
+      }
+    }
+    
+    // Ensure the last message is always 'user'
+    if (alternatingMessages[alternatingMessages.length - 1].role !== 'user') {
+      console.log("Last message was not user, appending current message to fix.");
+      alternatingMessages.push({ role: 'user', content: message });
+    }
+
+    finalMessages = alternatingMessages;
 
     // Log the payload size and model to diagnose 400 errors
     console.log(`Sending prosa to ${requestedModel || "default"} with ${finalMessages.length} messages.`);
@@ -410,7 +446,8 @@ app.post('/api/chat', async (req, res) => {
 });
 
 app.delete('/api/messages', async (req, res) => {
-  const { chat_id, user_id = 'guest' } = req.query;
+  const { chat_id } = req.query;
+  const user_id = req.auth?.userId || req.query.user_id || 'guest';
   try {
     if (chat_id) {
       await pool.query('DELETE FROM messages WHERE chat_id = $1 AND user_id = $2', [chat_id, user_id]);

@@ -10,6 +10,8 @@
 - [x] **Animation Sprint**: Smooth transitions for messages and UI elements.
 - [x] **Download Art**: Added a download button to all generated images.
 - [x] **Model Selector**: Premium UI for choosing between Gemini, DeepSeek, etc.
+- [x] **Strict Role Sequence**: Improved payload logic to ensure strict alternating roles (user/assistant), fixing 400 errors for good.
+- [x] **Gemini 2.0 Lite**: Added the efficient Lite model to the selector.
 - [x] **Fallback System**: Automatic model rotation and direct Gemini fallback for reliability.
 - [x] **Chat Management**: Ability to delete individual prosas from the sidebar.
 - [x] **Health Monitoring**: Added /health endpoint for Railway uptime checks.
