@@ -5,19 +5,19 @@
 - [x] OpenRouter Integration
 - [x] Database Persistence (Postgres)
 - [x] Responsive Mobile UI (Sidebar Toggle)
+- [x] Markdown Support (Rich AI responses)
+- [x] Chat History Context (AI remembers previous messages)
 
 ## Technical Debt / Bugs
-- [ ] **OpenRouter Rate Limiting (429 Error)**: Currently hitting 429s on the free model. Need to monitor or upgrade.
-- [ ] **Error Handling**: Improve error messaging on the frontend when the AI fails.
+- [x] **OpenRouter Rate Limiting (429 Error)**: Switched to `gemini-2.0-flash-lite-preview-02-05:free` which is more stable.
 - [x] **Rate Limiting**: Added `express-rate-limit` to prevent abuse.
 
 ## UI/UX Improvements
 - [ ] **Landing Page Polish**: Make the hero section more punchy.
 - [ ] **Animations**: Add smooth transitions between modes.
 - [ ] **Message Bubble Polish**: Better styling for code blocks or long lists.
-- [ ] **Markdown Support**: Render AI responses as Markdown (currently plain text).
 
 ## Features (Production Ready)
-- [ ] **User Context**: Load previous chat history from the DB on startup.
 - [ ] **Image Generation**: "Gaucho Creator" mode to generate southern-themed images.
 - [ ] **Multiple AI Models**: Allow user to choose the model in settings.
+- [ ] **Persistent User Sessions**: Proper user login/accounts.
