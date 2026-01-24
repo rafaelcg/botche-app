@@ -108,19 +108,30 @@ app.post('/api/chat', async (req, res) => {
     const fullPrompt = `${systemPrompt}\n\nUser: ${message}\nBotchê:`;
 
     if (process.env.OPENROUTER_API_KEY) {
-      console.log("Using OpenRouter for Botchê...");
-      const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
-        model: process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
-        messages: [{ role: "user", content: fullPrompt }]
-      }, {
-        headers: {
-          "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://github.com/rafaelcg/botche-app",
-          "X-Title": "Botchê Assistant"
+      console.log(`Using OpenRouter (${process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-exp:free'}) for Botchê...`);
+      try {
+        const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
+          model: process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
+          messages: [{ role: "user", content: fullPrompt }]
+        }, {
+          headers: {
+            "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://github.com/rafaelcg/botche-app",
+            "X-Title": "Botchê Assistant"
+          }
+        });
+        
+        if (response.data && response.data.choices && response.data.choices[0]) {
+          responseText = response.data.choices[0].message.content;
+        } else {
+          console.error("Unexpected OpenRouter response format:", JSON.stringify(response.data));
+          throw new Error("Invalid response from AI provider");
         }
-      });
-      responseText = response.data.choices[0].message.content;
+      } catch (orError) {
+        console.error("OpenRouter Error Details:", orError.response?.data || orError.message);
+        throw orError;
+      }
     } else {
       console.log("Using Direct Gemini for Botchê...");
       const result = await model.generateContent(fullPrompt);
