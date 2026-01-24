@@ -426,21 +426,31 @@ app.delete('/api/messages', async (req, res) => {
 
 app.get('/api/pr-status', async (req, res) => {
   const { repo, pr } = req.query;
-  const prCriticUrl = process.env.PR_CRITIC_URL || 'http://localhost:3000';
+  
+  // Input validation
+  if (!repo || !pr) {
+    return res.status(400).json({ error: 'Missing required parameters: repo and pr are mandatory.' });
+  }
+
+  const prCriticUrl = process.env.PR_CRITIC_URL || 'https://pr-critic-prod-production.up.railway.app';
+  
   try {
     const response = await axios.get(`${prCriticUrl}/api/reviews?repo=${repo}`);
+    // Ensure we parse pr as integer for comparison if needed
     const latestReview = response.data.find(r => r.pr == pr);
+    
     if (latestReview) {
       return res.json({ 
         score: latestReview.score, 
         approved: latestReview.score >= 80,
-        content: latestReview.content 
+        content: latestReview.content,
+        timestamp: latestReview.timestamp
       });
     }
-    res.status(404).json({ error: 'Review not found' });
+    res.status(404).json({ error: 'Review not found for the specified PR.' });
   } catch (err) {
-    console.error("PR Critic Error:", err.message);
-    res.status(500).json({ error: 'PR Critic unavailable' });
+    console.error("PR Critic Integration Error:", err.message);
+    res.status(500).json({ error: 'PR Critic service is currently unavailable.' });
   }
 });
 
