@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const { Pool } = require('pg');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const axios = require('axios');
+const rateLimit = require('express-rate-limit');
 const regionalisms = require('./regionalisms');
 
 const path = require('path');
@@ -20,6 +21,16 @@ app.use(helmet({
   contentSecurityPolicy: false, // Allow inline scripts for simpler setup
 }));
 app.use(morgan('dev'));
+
+// Rate limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: { error: 'Calma aí, vivente! Muitas mensagens de uma vez. Tenta de novo daqui a pouco.' }
+});
+
+// Apply limiter to chat route
+app.use('/api/chat', limiter);
 
 // Static files from React build
 app.use(express.static(path.join(__dirname, '../client/dist')));
