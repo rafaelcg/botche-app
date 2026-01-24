@@ -1,10 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock, Download, Image as ImageIcon, Sparkles, Zap, Cpu, BookOpen } from 'lucide-react';
+import { 
+  Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, 
+  Palette, Plus, Clock, Download, Image as ImageIcon, 
+  Sparkles, Zap, Cpu, BookOpen, LogOut, User as UserIcon 
+} from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 import SpeechToText from './SpeechToText';
 import Lexicon from './Lexicon';
-import Weather from './Weather';
+import { 
+  SignedIn, SignedOut, SignInButton, UserButton, 
+  useUser, useAuth, SignOutButton 
+} from "@clerk/clerk-react";
 
 const API_URL = import.meta.env.PROD ? '/api' : 'http://localhost:3001/api';
 
@@ -12,6 +19,9 @@ import { useNavigate } from 'react-router-dom';
 
 function ChatApp() {
   const navigate = useNavigate();
+  const { user, isLoaded: isUserLoaded } = useUser();
+  const { userId: clerkUserId, isLoaded: isAuthLoaded } = useAuth();
+  
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [mode, setMode] = useState('standard');
@@ -19,15 +29,24 @@ function ChatApp() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatId, setChatId] = useState(localStorage.getItem('botche_chat_id') || 'default');
-  const [userId] = useState(() => {
-    let id = localStorage.getItem('botche_user_id');
-    if (!id) {
-      id = `user_${Math.random().toString(36).substring(2, 15)}`;
-      localStorage.setItem('botche_user_id', id);
-    }
-    return id;
+  
+  // Resolve User ID: Clerk if signed in, otherwise localStorage guest ID
+  const [userId, setUserId] = useState(() => {
+    return localStorage.getItem('botche_user_id') || `user_${Math.random().toString(36).substring(2, 15)}`;
   });
-  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'google/gemini-2.0-pro-exp-02-05:free');
+
+  useEffect(() => {
+    if (isAuthLoaded && clerkUserId) {
+      setUserId(clerkUserId);
+      localStorage.setItem('botche_user_id', clerkUserId);
+    } else if (isAuthLoaded && !clerkUserId) {
+      const guestId = localStorage.getItem('botche_user_id') || `user_${Math.random().toString(36).substring(2, 15)}`;
+      setUserId(guestId);
+      localStorage.setItem('botche_user_id', guestId);
+    }
+  }, [clerkUserId, isAuthLoaded]);
+
+  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'deepseek/deepseek-chat');
   const [chats, setChats] = useState([]);
   const [notes, setNotes] = useState(JSON.parse(localStorage.getItem('botche_notes') || '[]'));
   const [newNote, setNewNote] = useState('');
@@ -75,9 +94,11 @@ function ChatApp() {
   };
 
   useEffect(() => {
-    fetchMessages();
-    fetchChats();
-  }, [chatId]);
+    if (userId) {
+      fetchMessages();
+      fetchChats();
+    }
+  }, [chatId, userId]);
 
   useEffect(() => {
     scrollToBottom();
@@ -213,6 +234,25 @@ function ChatApp() {
             <X size={24} />
           </button>
         </div>
+
+        <div className="auth-section">
+          <SignedIn>
+            <div className="user-profile">
+              <UserButton afterSignOutUrl="/" />
+              <div className="user-info">
+                <span className="user-name">{user?.firstName || 'Gaudério'}</span>
+                <span className="user-status">Conectado</span>
+              </div>
+            </div>
+          </SignedIn>
+          <SignedOut>
+            <SignInButton mode="modal">
+              <button className="login-btn">
+                <UserIcon size={18} /> Conectar Galpão
+              </button>
+            </SignInButton>
+          </SignedOut>
+        </div>
         
         <button className="new-chat-btn" onClick={startNewChat}>
           <Plus size={18} /> Nova Prosa
@@ -316,7 +356,6 @@ function ChatApp() {
             </div>
           </div>
           <div className="header-location">
-            <Weather />
             <button className="lexicon-trigger" onClick={() => setIsLexiconOpen(true)} title="Dicionário">
               <BookOpen size={18} />
               <span>Léxico</span>
