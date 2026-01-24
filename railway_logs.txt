@@ -198,3 +198,9 @@
       [Symbol(kHighWaterMark)]: 16384,
       [Symbol(kRejectNonStandardBodyWrites)]: false,
       [Symbol(kUniqueHeaders)]: null
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 24, 2026) ---
+- Fixed "messagesEndRef is not defined" error in ChatApp.jsx.
+- Implemented ErrorBoundary for better user experience on crashes.
+- Reduced context window to 4 messages + system prompt to avoid 400 Bad Request errors on free OpenRouter models.
+- Added explicit filtering for empty messages in the API payload.

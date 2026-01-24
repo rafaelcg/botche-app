@@ -17,15 +17,32 @@ function ChatApp() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatId, setChatId] = useState(localStorage.getItem('botche_chat_id') || 'default');
-  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'google/gemini-2.0-flash-exp:free');
+  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'google/gemini-2.0-pro-exp-02-05:free');
   const [chats, setChats] = useState([]);
+  const [notes, setNotes] = useState(JSON.parse(localStorage.getItem('botche_notes') || '[]'));
+  const [newNote, setNewNote] = useState('');
   const messagesEndRef = useRef(null);
 
+  const saveNote = (e) => {
+    e.preventDefault();
+    if (!newNote.trim()) return;
+    const updatedNotes = [{ id: Date.now(), text: newNote }, ...notes];
+    setNotes(updatedNotes);
+    localStorage.setItem('botche_notes', JSON.stringify(updatedNotes));
+    setNewNote('');
+  };
+
+  const deleteNote = (id) => {
+    const updatedNotes = notes.filter(n => n.id !== id);
+    setNotes(updatedNotes);
+    localStorage.setItem('botche_notes', JSON.stringify(updatedNotes));
+  };
+
   const models = [
-    { id: 'google/gemini-2.0-flash-exp:free', name: 'Gemini 2.0 Flash', desc: 'Rápido e inteligente', icon: <Zap size={14} /> },
     { id: 'google/gemini-2.0-pro-exp-02-05:free', name: 'Gemini 2.0 Pro', desc: 'O mais potente (Free)', icon: <Sparkles size={14} /> },
     { id: 'deepseek/deepseek-r1:free', name: 'DeepSeek R1', desc: 'Raciocínio avançado (Free)', icon: <Cpu size={14} /> },
     { id: 'google/gemini-2.0-flash-lite-preview-02-05:free', name: 'Gemini Lite', desc: 'Leve e eficiente', icon: <Sparkles size={14} /> },
+    { id: 'google/gemini-2.0-flash-exp:free', name: 'Gemini 2.0 Flash', desc: 'Rápido e inteligente', icon: <Zap size={14} /> },
   ];
 
   const handleModelSelect = (modelId) => {
@@ -160,6 +177,7 @@ function ChatApp() {
   };
 
   const downloadImage = (url) => {
+    console.log("Downloading image from:", url);
     const link = document.createElement('a');
     link.href = url;
     link.download = `botche-art-${Date.now()}.png`;
@@ -227,6 +245,30 @@ function ChatApp() {
                 <span className="model-desc">{m.desc}</span>
               </div>
             ))}
+          </div>
+
+          <p className="sidebar-label" style={{ marginTop: '30px' }}>Guaiaca (Notas)</p>
+          <div className="notes-section">
+            <form onSubmit={saveNote} className="note-form">
+              <input 
+                type="text" 
+                placeholder="Anota aí, vivente..." 
+                value={newNote}
+                onChange={(e) => setNewNote(e.target.value)}
+                className="note-input"
+              />
+              <button type="submit" className="note-add-btn"><Plus size={14} /></button>
+            </form>
+            <div className="notes-list">
+              {notes.map(note => (
+                <div key={note.id} className="note-item">
+                  <span className="note-text">{note.text}</span>
+                  <button onClick={() => deleteNote(note.id)} className="note-delete">
+                    <Trash2 size={10} />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
           <p className="sidebar-label" style={{ marginTop: '30px' }}>Configurações</p>

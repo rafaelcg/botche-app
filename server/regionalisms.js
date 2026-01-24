@@ -53,7 +53,20 @@ const regionalisms = {
   "queimar as pestanas": "Estudar ou ler muito.",
   "soltar os cachorros": "Ficar bravo e reclamar.",
   "trocar as bolas": "Se confundir.",
-  "ver passarinho verde": "Estar muito feliz, geralmente apaixonado."
+  "ver passarinho verde": "Estar muito feliz, geralmente apaixonado.",
+  "botchê": "Fusão de 'Bot' com 'Tchê', o teu assistente gaúcho digital!",
+  "china": "Termo carinhoso ou tradicional para mulher/companheira (uso histórico).",
+  "pingo": "Cavalo, geralmente um animal de estimação ou muito bom.",
+  "bolicho": "Pequeno comércio de beira de estrada, venda.",
+  "entrar pelo cano": "Se dar mal, fracassar.",
+  "ficar para semente": "Viver muito tempo, durar muito.",
+  "dar um laço": "Vencer alguém com facilidade ou dar uma surra.",
+  "ficar de molho": "Estar em repouso por doença ou castigo.",
+  "meter o bedelho": "Se intrometer onde não foi chamado.",
+  "queimar o filme": "Passar uma má impressão, estragar a reputação.",
+  "rodar a baiana": "Ficar muito bravo e fazer um escândalo.",
+  "tirar a água do joelho": "Expressão usada pelos homens para dizer que vão urinar.",
+  "viva o Rio Grande": "Grito de orgulho e amor pelo estado!"
 };
 
 module.exports = regionalisms;

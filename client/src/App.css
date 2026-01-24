@@ -274,6 +274,72 @@ body {
   cursor: pointer;
 }
 
+/* Notes Section */
+.notes-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.note-form {
+  display: flex;
+  gap: 5px;
+}
+
+.note-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  font-size: 0.8rem !important;
+}
+
+.note-add-btn {
+  background: var(--rs-green);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.note-item {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 8px 10px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.7);
+  border-left: 2px solid var(--rs-yellow);
+}
+
+.note-delete {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  padding: 2px;
+}
+
+.note-delete:hover {
+  color: var(--rs-red);
+}
+
 /* Main Chat Area */
 .main-chat {
   flex: 1;

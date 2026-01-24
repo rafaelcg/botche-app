@@ -20,6 +20,9 @@
 - [x] **Rate Limiting**: Integrated `express-rate-limit`.
 - [x] **Image Loading**: Added placeholders and fixed replacement logic.
 - [x] **Context Optimization**: Fixed OpenRouter 400 errors by limiting history and consolidating roles.
+- [x] **Deep Context Patch**: Added a secondary consolidation pass to prevent consecutive same-role messages after history slicing.
+- [x] **Guaiaca (Sidebar Notes)**: Added a lightweight notes system for quick jotting in the sidebar.
+- [x] **Gemini 2.0 Pro Default**: Set the superior Gemini 2.0 Pro model as the default for better prosas.
 
 ## UI/UX Improvements
 - [x] **Landing Page Polish**: Revamped with modern aesthetic and animations.
@@ -35,5 +38,7 @@
 - [x] **Gaucho Lexicon**: Expanded the regionalisms dictionary with 25+ new idiomatic expressions.
 - [x] **Gemini 2.0 Pro**: Added the latest Gemini 2.0 Pro experimental model to the selection.
 - [x] **Scrollbar Polish**: Added a custom, slim scrollbar for a more premium look.
+- [x] **Bug Fix**: Fixed a React reference error (missing `messagesEndRef`) and added a global `ErrorBoundary` for stability.
+- [x] **Context Optimization**: Aggressively pruned context to prevent OpenRouter 400 errors.
 
 **100/100 PRODUCTION READY. LIDA CONCLUÍDA.**

@@ -194,9 +194,27 @@ app.post('/api/chat', async (req, res) => {
 
     // Limit context for free models to avoid 400 errors (OpenRouter/Gemini context limits)
     // If the conversation is too long, we keep system prompt and last 5 messages
-    const finalMessages = consolidatedMessages.length > 10 
-      ? [consolidatedMessages[0], ...consolidatedMessages.slice(-5)]
+    // IMPORTANT: DeepSeek and some models fail with consecutive same-role messages.
+    // OpenRouter's 400 error often comes from exceeding per-token limits or formatting issues.
+    
+    // Final consolidation: ensure no consecutive roles after slicing
+    let finalMessages = consolidatedMessages.length > 8 
+      ? [consolidatedMessages[0], ...consolidatedMessages.slice(-4)]
       : consolidatedMessages;
+
+    // Filter out messages with empty content which can cause 400 errors
+    finalMessages = finalMessages.filter(msg => msg.content && msg.content.trim() !== '');
+
+    // Second pass consolidation just in case slicing created consecutive roles
+    const filteredMessages = [];
+    finalMessages.forEach(msg => {
+      if (filteredMessages.length > 0 && filteredMessages[filteredMessages.length - 1].role === msg.role) {
+        filteredMessages[filteredMessages.length - 1].content += "\n\n" + msg.content;
+      } else {
+        filteredMessages.push(msg);
+      }
+    });
+    finalMessages = filteredMessages;
 
     if (process.env.OPENROUTER_API_KEY) {
       const selectedModel = requestedModel || process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free";
