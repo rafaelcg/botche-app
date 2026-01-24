@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Flame, Coffee, MessageSquare, Trash2, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { Send, Flame, Coffee, MessageSquare, Trash2, ShieldCheck, Volume2, VolumeX, Menu, X } from 'lucide-react';
 import './App.css';
 
 const API_URL = import.meta.env.PROD ? '/api' : 'http://localhost:3001/api';
@@ -13,6 +13,7 @@ function ChatApp() {
   const [mode, setMode] = useState('standard');
   const [loading, setLoading] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const messagesEndRef = useRef(null);
 
   const speak = (text) => {
@@ -77,17 +78,34 @@ function ChatApp() {
     try {
       await fetch(`${API_URL}/messages`, { method: 'DELETE' });
       setMessages([]);
+      setSidebarOpen(false);
     } catch (err) {
       console.error("Error clearing history:", err);
     }
   };
 
+  const selectMode = (m) => {
+    setMode(m);
+    setSidebarOpen(false);
+  };
+
   return (
     <div className="app-container">
-      <aside className="sidebar">
-        <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-          BOTCHÊ
+      {/* Overlay for mobile sidebar */}
+      {sidebarOpen && (
+        <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)}></div>
+      )}
+
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <div className="sidebar-header">
+          <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
+            BOTCHÊ
+          </div>
+          <button className="close-sidebar" onClick={() => setSidebarOpen(false)}>
+            <X size={24} />
+          </button>
         </div>
+        
         <div className="flag-stripe" style={{ marginBottom: '30px', marginTop: '10px' }}>
           <div className="stripe-green"></div>
           <div className="stripe-red"></div>
@@ -98,21 +116,21 @@ function ChatApp() {
           <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', marginBottom: '15px', textTransform: 'uppercase', letterSpacing: '1px' }}>Modos de Conversa</p>
           <button 
             className={`mode-btn ${mode === 'standard' ? 'active' : ''}`}
-            onClick={() => setMode('standard')}
+            onClick={() => selectMode('standard')}
           >
             <MessageSquare size={18} />
             Papo de Galpão
           </button>
           <button 
             className={`mode-btn ${mode === 'churrasco' ? 'active' : ''}`}
-            onClick={() => setMode('churrasco')}
+            onClick={() => selectMode('churrasco')}
           >
             <Flame size={18} color="#da121a" />
             Churrasco Master
           </button>
           <button 
             className={`mode-btn ${mode === 'mate' ? 'active' : ''}`}
-            onClick={() => setMode('mate')}
+            onClick={() => selectMode('mate')}
           >
             <Coffee size={18} color="#009b3a" />
             Mate Guru
@@ -138,13 +156,18 @@ function ChatApp() {
 
       <main className="main-chat">
         <header className="header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#4ade80' }}></div>
-            <span style={{ fontWeight: '500', color: 'rgba(255,255,255,0.8)' }}>
-              {mode === 'standard' ? 'Papo de Galpão' : mode === 'churrasco' ? 'Assando o Costelão' : 'Preparando o Mate'}
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <button className="menu-btn" onClick={() => setSidebarOpen(true)}>
+              <Menu size={24} />
+            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#4ade80' }}></div>
+              <span style={{ fontWeight: '500', color: 'rgba(255,255,255,0.8)' }}>
+                {mode === 'standard' ? 'Papo de Galpão' : mode === 'churrasco' ? 'Assando o Costelão' : 'Preparando o Mate'}
+              </span>
+            </div>
           </div>
-          <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.8rem' }}>
+          <div className="header-location" style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.8rem' }}>
             Rio Grande do Sul • Brasil
           </div>
         </header>
