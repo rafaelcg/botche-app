@@ -177,6 +177,23 @@ body {
   border-bottom-left-radius: 5px;
 }
 
+.message.assistant p {
+  margin-bottom: 10px;
+}
+
+.message.assistant p:last-child {
+  margin-bottom: 0;
+}
+
+.message.assistant ul, .message.assistant ol {
+  margin-left: 20px;
+  margin-bottom: 10px;
+}
+
+.message.assistant li {
+  margin-bottom: 5px;
+}
+
 .input-area {
   padding: 20px 40px;
   background: rgba(0, 0, 0, 0.2);

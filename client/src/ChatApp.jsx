@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, Flame, Coffee, MessageSquare, Trash2, ShieldCheck, Volume2, VolumeX, Menu, X } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import './App.css';
 
 const API_URL = import.meta.env.PROD ? '/api' : 'http://localhost:3001/api';
@@ -181,7 +182,11 @@ function ChatApp() {
           )}
           {messages.map((msg, i) => (
             <div key={i} className={`message ${msg.role}`}>
-              {msg.content}
+              {msg.role === 'assistant' ? (
+                <ReactMarkdown>{msg.content}</ReactMarkdown>
+              ) : (
+                msg.content
+              )}
             </div>
           ))}
           {loading && (
