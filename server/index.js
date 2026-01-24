@@ -130,9 +130,9 @@ app.delete('/api/messages', async (req, res) => {
   }
 });
 
-// Catch-all to serve index.html
-app.get('/:path*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+// Catch-all to serve index.html for React Router
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, '../client/dist/index.html'));
 });
 
 app.listen(port, () => {
