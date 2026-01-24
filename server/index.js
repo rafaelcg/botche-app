@@ -36,8 +36,13 @@ const limiter = rateLimit({
 // Apply limiter to chat route
 app.use('/api/chat', limiter);
 
-// Clerk Auth Middleware
-app.use(ClerkExpressWithAuth());
+// Clerk Auth Middleware (Optional fallback if key is missing)
+if (process.env.CLERK_SECRET_KEY) {
+  app.use(ClerkExpressWithAuth());
+  console.log("Clerk Server-Side Auth: Enabled");
+} else {
+  console.warn("CLERK_SECRET_KEY is missing. Server-side auth verification is disabled.");
+}
 
 // Static files from React build
 app.use(express.static(path.join(__dirname, '../client/dist')));
