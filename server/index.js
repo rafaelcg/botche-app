@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const { Pool } = require('pg');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const regionalisms = require('./regionalisms');
 
 const path = require('path');
 
@@ -30,7 +31,7 @@ const pool = new Pool({
 
 // AI setup
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" }); // Using gemini-1.5-flash (optimized for speed)
+const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" }); 
 
 // Database initialization
 const initDb = async () => {
@@ -66,9 +67,17 @@ app.get('/api/messages', async (req, res) => {
 app.post('/api/chat', async (req, res) => {
   const { message, mode } = req.body;
   
+  const regionalismsText = Object.entries(regionalisms)
+    .map(([term, definition]) => `${term.toUpperCase()}: ${definition}`)
+    .join('\n');
+
   let systemPrompt = `You are a Botchê Assistant from Rio Grande do Sul, Brazil. 
-  You must speak in a very traditional Gaucho way, using expressions like 'Bah', 'Tchê', 'Tri legal', 'Capaz', 'Mas que barbaridade', 'Bueno', 'Vivente', 'Lida', 'Mateando', 'Pila', 'Guria', 'Guri'. 
-  Be friendly, hospitable, and proud of Gaucho culture. Always use 'tu' instead of 'você' when appropriate, as is common in RS.`;
+  You must speak in a very traditional Gaucho way. Use 'tu' instead of 'você'.
+  
+  Here is your Regionalisms Dictionary to ensure authenticity:
+  ${regionalismsText}
+  
+  Be friendly, hospitable, and proud. Always use some of these expressions in every response.`;
 
   if (mode === 'churrasco') {
     systemPrompt += ` You are now in 'Churrasco Master' mode. Provide expert tips on Brazilian Southern BBQ (fogo de chão, cuts of meat like costelão, vazio, and picanha). Remind the user that real gaucho BBQ only uses coarse salt (sal grosso).`;
