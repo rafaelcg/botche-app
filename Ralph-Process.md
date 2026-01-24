@@ -11,10 +11,10 @@ Este documento define como eu (Freddie) e o Ralph (seu Agente de Lógica) vamos 
     *   Ele procura bugs, falhas de lógica e garante que o código está "nos trinque".
 4.  **Aprovação & Merge**: Após a revisão do PR-Critic, o código é mesclado na `main` e o deploy é disparado automaticamente.
 
-## ✅ Primeira Missão Concluída
-O primeiro ciclo foi testado com sucesso:
-- **Branch**: `fix/ui-refinement-and-mobile-fixes`
-- **PR**: https://github.com/rafaelcg/botche-app/pull/1
-- **Status**: Revisado pelo PR-Critic e mesclado!
+## ✅ Missões Concluídas
+1. **Refinamento de UI**: Testamos o pipeline com sucesso na branch `fix/ui-refinement-and-mobile-fixes`.
+2. **Sistema de Score**: Implementamos a pontuação automática no PR-Critic e a integração com o servidor do Botchê.
+
+**Próxima Ralphada**: Configurar o Botchê para recusar merges automáticos se o score for < 80.
 
 **Viva o tranco da automação inteligente!**
