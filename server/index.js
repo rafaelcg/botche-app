@@ -14,6 +14,9 @@ const path = require('path');
 const app = express();
 const port = process.env.PORT || 3001;
 
+// Trust proxy for rate limiting on platforms like Railway
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(cors());
 app.use(express.json());
@@ -216,15 +219,11 @@ app.post('/api/chat', async (req, res) => {
       const parts = responseText.split('GERANDO IMAGEM:');
       const imagePromptLine = parts[1].split('\n')[0].trim();
       imageUrl = await generateImage(imagePromptLine);
-      // More robust replacement that handles potential spaces after colon
-      const searchStr = `GERANDO IMAGEM: ${imagePromptLine}`;
-      const searchStrNoSpace = `GERANDO IMAGEM:${imagePromptLine}`;
       
-      if (responseText.includes(searchStr)) {
-        responseText = responseText.replace(searchStr, `![Gaucho Art](${imageUrl})`);
-      } else {
-        responseText = responseText.replace(searchStrNoSpace, `![Gaucho Art](${imageUrl})`);
-      }
+      // Use RegExp to replace the entire line starting with GERANDO IMAGEM:
+      // This handles varying spaces or characters after the colon
+      const regex = new RegExp(`GERANDO IMAGEM:\\s*${imagePromptLine.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+      responseText = responseText.replace(regex, `![Gaucho Art](${imageUrl})`);
     }
 
     // Save AI response
