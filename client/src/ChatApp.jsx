@@ -229,14 +229,14 @@ function ChatApp() {
             ))}
           </div>
 
-          <p className="sidebar-label" style={{ marginTop: '30px' }}>Preferências</p>
+          <p className="sidebar-label" style={{ marginTop: '30px' }}>Configurações</p>
           <button 
             className={`mode-btn ${voiceEnabled ? 'active' : ''}`}
             onClick={() => setVoiceEnabled(!voiceEnabled)}
             style={{ width: '100%', marginBottom: '10px' }}
           >
             {voiceEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-            Voz: {voiceEnabled ? 'Ligada' : 'Desligada'}
+            Narração (TTS): {voiceEnabled ? 'Ligada' : 'Desligada'}
           </button>
         </nav>
 
