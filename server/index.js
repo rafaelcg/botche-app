@@ -113,8 +113,8 @@ app.post('/api/chat', async (req, res) => {
   }
 
   try {
-    const result = await pool.query('SELECT role, content, mode FROM messages ORDER BY created_at ASC');
-    const history = result.rows.map(row => ({
+    const historyResult = await pool.query('SELECT role, content FROM messages ORDER BY created_at ASC');
+    const history = historyResult.rows.map(row => ({
       role: row.role === 'assistant' ? 'assistant' : 'user',
       content: row.content || ''
     })).filter(msg => msg.content.trim() !== '');
@@ -125,10 +125,14 @@ app.post('/api/chat', async (req, res) => {
     let responseText = "";
     let imageUrl = null;
     
+    // Select last N messages for history to stay within context limits
+    const maxHistory = 10;
+    const recentHistory = history.slice(-maxHistory);
+
     // Construct messages array for provider
     const messages = [
       { role: "system", content: systemPrompt },
-      ...history,
+      ...recentHistory,
       { role: "user", content: message }
     ].filter(msg => msg.content && msg.content.trim() !== '');
 
