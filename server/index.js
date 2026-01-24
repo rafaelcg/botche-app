@@ -63,6 +63,7 @@ const initDb = async () => {
   const queryText = `
     CREATE TABLE IF NOT EXISTS messages (
       id SERIAL PRIMARY KEY,
+      chat_id TEXT NOT NULL DEFAULT 'default',
       role TEXT NOT NULL,
       content TEXT NOT NULL,
       mode TEXT NOT NULL DEFAULT 'standard',
@@ -72,6 +73,15 @@ const initDb = async () => {
   try {
     await pool.query(queryText);
     console.log('Database initialized');
+    // Migration: Add chat_id column if it doesn't exist
+    await pool.query(`
+      DO $$ 
+      BEGIN 
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='messages' AND column_name='chat_id') THEN
+          ALTER TABLE messages ADD COLUMN chat_id TEXT NOT NULL DEFAULT 'default';
+        END IF;
+      END $$;
+    `);
   } catch (err) {
     console.error('Error initializing database', err);
   }
@@ -81,16 +91,33 @@ initDb();
 
 // Routes
 app.get('/api/messages', async (req, res) => {
+  const { chat_id } = req.query;
   try {
-    const result = await pool.query('SELECT * FROM messages ORDER BY created_at ASC');
+    let query = 'SELECT * FROM messages';
+    let params = [];
+    if (chat_id) {
+      query += ' WHERE chat_id = $1';
+      params.push(chat_id);
+    }
+    query += ' ORDER BY created_at ASC';
+    const result = await pool.query(query, params);
     res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
+app.get('/api/chats', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT DISTINCT chat_id FROM messages ORDER BY chat_id DESC');
+    res.json(result.rows.map(r => r.chat_id));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post('/api/chat', async (req, res) => {
-  const { message, mode } = req.body;
+  const { message, mode, chat_id = 'default' } = req.body;
   
   const regionalismsText = Object.entries(regionalisms)
     .map(([term, definition]) => `${term.toUpperCase()}: ${definition}`)
@@ -113,25 +140,30 @@ app.post('/api/chat', async (req, res) => {
   }
 
   try {
-    const historyResult = await pool.query('SELECT role, content FROM messages ORDER BY created_at ASC');
+    const historyResult = await pool.query('SELECT role, content FROM messages WHERE chat_id = $1 ORDER BY created_at ASC', [chat_id]);
     const history = historyResult.rows.map(row => ({
       role: row.role === 'assistant' ? 'assistant' : 'user',
       content: row.content || ''
     })).filter(msg => msg.content.trim() !== '');
 
     // Save user message
-    await pool.query('INSERT INTO messages (role, content, mode) VALUES ($1, $2, $3)', ['user', message, mode]);
+    await pool.query('INSERT INTO messages (chat_id, role, content, mode) VALUES ($1, $2, $3, $4)', [chat_id, 'user', message, mode]);
 
     let responseText = "";
     let imageUrl = null;
     
+    let effectiveSystemPrompt = systemPrompt;
+    if (mode === 'creator') {
+      effectiveSystemPrompt += ` You are currently in IMAGE GENERATION mode. The user wants to see something. Describe the image and I will handle the generation. Start with 'GERANDO IMAGEM: [prompt in English]'`;
+    }
+
     // Select last N messages for history to stay within context limits
     const maxHistory = 10;
     const recentHistory = history.slice(-maxHistory);
 
     // Construct messages array for provider
     const messages = [
-      { role: "system", content: systemPrompt },
+      { role: "system", content: effectiveSystemPrompt },
       ...recentHistory,
       { role: "user", content: message }
     ].filter(msg => msg.content && msg.content.trim() !== '');
@@ -180,16 +212,23 @@ app.post('/api/chat', async (req, res) => {
     }
 
     // Handle Image Creation mode
-    if (mode === 'creator' && responseText.includes('GERANDO IMAGEM:')) {
+    if (responseText.includes('GERANDO IMAGEM:')) {
       const parts = responseText.split('GERANDO IMAGEM:');
       const imagePromptLine = parts[1].split('\n')[0].trim();
       imageUrl = await generateImage(imagePromptLine);
-      // Append image URL to response for the client
-      responseText = responseText.replace(`GERANDO IMAGEM:${imagePromptLine}`, `![Gaucho Art](${imageUrl})`);
+      // More robust replacement that handles potential spaces after colon
+      const searchStr = `GERANDO IMAGEM: ${imagePromptLine}`;
+      const searchStrNoSpace = `GERANDO IMAGEM:${imagePromptLine}`;
+      
+      if (responseText.includes(searchStr)) {
+        responseText = responseText.replace(searchStr, `![Gaucho Art](${imageUrl})`);
+      } else {
+        responseText = responseText.replace(searchStrNoSpace, `![Gaucho Art](${imageUrl})`);
+      }
     }
 
     // Save AI response
-    await pool.query('INSERT INTO messages (role, content, mode) VALUES ($1, $2, $3)', ['assistant', responseText, mode]);
+    await pool.query('INSERT INTO messages (chat_id, role, content, mode) VALUES ($1, $2, $3, $4)', [chat_id, 'assistant', responseText, mode]);
 
     res.json({ response: responseText, imageUrl });
   } catch (err) {

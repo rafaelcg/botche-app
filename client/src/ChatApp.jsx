@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Flame, Coffee, MessageSquare, Trash2, ShieldCheck, Volume2, VolumeX, Menu, X, Palette } from 'lucide-react';
+import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 
@@ -15,6 +15,8 @@ function ChatApp() {
   const [loading, setLoading] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [chatId, setChatId] = useState(localStorage.getItem('botche_chat_id') || 'default');
+  const [chats, setChats] = useState([]);
   const messagesEndRef = useRef(null);
 
   const speak = (text) => {
@@ -32,7 +34,8 @@ function ChatApp() {
 
   useEffect(() => {
     fetchMessages();
-  }, []);
+    fetchChats();
+  }, [chatId]);
 
   useEffect(() => {
     scrollToBottom();
@@ -40,7 +43,7 @@ function ChatApp() {
 
   const fetchMessages = async () => {
     try {
-      const res = await fetch(`${API_URL}/messages`);
+      const res = await fetch(`${API_URL}/messages?chat_id=${chatId}`);
       const data = await res.json();
       setMessages(data);
     } catch (err) {
@@ -48,11 +51,22 @@ function ChatApp() {
     }
   };
 
-  const handleSend = async (e) => {
-    e.preventDefault();
+  const fetchChats = async () => {
+    try {
+      const res = await fetch(`${API_URL}/chats`);
+      const data = await res.json();
+      setChats(data);
+    } catch (err) {
+      console.error("Error fetching chats:", err);
+    }
+  };
+
+  const handleSend = async (e, forcedMode = null) => {
+    if (e) e.preventDefault();
     if (!input.trim() || loading) return;
 
-    const userMsg = { role: 'user', content: input, mode };
+    const activeMode = forcedMode || mode;
+    const userMsg = { role: 'user', content: input, mode: activeMode };
     setMessages(prev => [...prev, userMsg]);
     setInput('');
     setLoading(true);
@@ -61,33 +75,45 @@ function ChatApp() {
       const res = await fetch(`${API_URL}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: input, mode }),
+        body: JSON.stringify({ message: input, mode: activeMode, chat_id: chatId }),
       });
       const data = await res.json();
-      setMessages(prev => [...prev, { role: 'assistant', content: data.response, mode }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: data.response, mode: activeMode }]);
       speak(data.response);
+      fetchChats(); // Refresh history list
     } catch (err) {
       console.error("Error sending message:", err);
-      setMessages(prev => [...prev, { role: 'assistant', content: "Bah, deu um erro na lida! Tenta de novo, vivente.", mode }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: "Bah, deu um erro na lida! Tenta de novo, vivente.", mode: activeMode }]);
     } finally {
       setLoading(false);
     }
   };
 
+  const startNewChat = () => {
+    const newId = `chat_${Date.now()}`;
+    setChatId(newId);
+    localStorage.setItem('botche_chat_id', newId);
+    setMessages([]);
+    setSidebarOpen(false);
+  };
+
+  const switchChat = (id) => {
+    setChatId(id);
+    localStorage.setItem('botche_chat_id', id);
+    setSidebarOpen(false);
+  };
+
   const clearHistory = async () => {
-    if (!confirm("Quer mesmo apagar essa conversa, tchê?")) return;
+    if (!confirm("Quer mesmo apagar tudo, tchê?")) return;
     try {
       await fetch(`${API_URL}/messages`, { method: 'DELETE' });
       setMessages([]);
+      setChats([]);
+      setChatId('default');
       setSidebarOpen(false);
     } catch (err) {
       console.error("Error clearing history:", err);
     }
-  };
-
-  const selectMode = (m) => {
-    setMode(m);
-    setSidebarOpen(false);
   };
 
   return (
@@ -107,57 +133,40 @@ function ChatApp() {
           </button>
         </div>
         
-        <div className="flag-stripe" style={{ marginBottom: '30px', marginTop: '10px' }}>
-          <div className="stripe-green"></div>
-          <div className="stripe-red"></div>
-          <div className="stripe-yellow"></div>
-        </div>
+        <button className="new-chat-btn" onClick={startNewChat}>
+          <Plus size={18} /> Nova Prosa
+        </button>
 
-        <nav style={{ flex: 1 }}>
-          <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', marginBottom: '15px', textTransform: 'uppercase', letterSpacing: '1px' }}>Modos de Conversa</p>
-          <button 
-            className={`mode-btn ${mode === 'standard' ? 'active' : ''}`}
-            onClick={() => selectMode('standard')}
-          >
-            <MessageSquare size={18} />
-            Papo de Galpão
-          </button>
-          <button 
-            className={`mode-btn ${mode === 'churrasco' ? 'active' : ''}`}
-            onClick={() => selectMode('churrasco')}
-          >
-            <Flame size={18} color="#da121a" />
-            Churrasco Master
-          </button>
-          <button 
-            className={`mode-btn ${mode === 'mate' ? 'active' : ''}`}
-            onClick={() => selectMode('mate')}
-          >
-            <Coffee size={18} color="#009b3a" />
-            Mate Guru
-          </button>
-          <button 
-            className={`mode-btn ${mode === 'creator' ? 'active' : ''}`}
-            onClick={() => selectMode('creator')}
-          >
-            <Palette size={18} color="#fde047" />
-            Gaucho Creator
-          </button>
+        <nav style={{ flex: 1, marginTop: '20px', overflowY: 'auto' }}>
+          <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '1px' }}>Histórico de Prosa</p>
+          <div className="chat-list">
+            {chats.length === 0 && <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.2)', padding: '10px' }}>Nenhuma prosa ainda.</p>}
+            {chats.map(id => (
+              <button 
+                key={id} 
+                className={`chat-item ${chatId === id ? 'active' : ''}`}
+                onClick={() => switchChat(id)}
+              >
+                <Clock size={14} />
+                <span>{id === 'default' ? 'Conversa Inicial' : 'Prosa Antiga'}</span>
+              </button>
+            ))}
+          </div>
 
-          <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', marginTop: '30px', marginBottom: '15px', textTransform: 'uppercase', letterSpacing: '1px' }}>Configurações</p>
+          <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', marginTop: '30px', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '1px' }}>Configurações</p>
           <button 
             className={`mode-btn ${voiceEnabled ? 'active' : ''}`}
             onClick={() => setVoiceEnabled(!voiceEnabled)}
           >
             {voiceEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-            Modo de Voz: {voiceEnabled ? 'Ligado' : 'Desligado'}
+            Voz: {voiceEnabled ? 'Ligada' : 'Desligada'}
           </button>
         </nav>
 
         <div className="sidebar-footer">
-          <button onClick={clearHistory} className="mode-btn" style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>
-            <Trash2 size={16} />
-            Limpar Memória
+          <button onClick={clearHistory} className="mode-btn" style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.7rem' }}>
+            <Trash2 size={14} />
+            Limpar Tudo
           </button>
         </div>
       </aside>
@@ -171,7 +180,7 @@ function ChatApp() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#4ade80' }}></div>
               <span style={{ fontWeight: '500', color: 'rgba(255,255,255,0.8)' }}>
-                {mode === 'standard' ? 'Papo de Galpão' : mode === 'churrasco' ? 'Assando o Costelão' : mode === 'mate' ? 'Preparando o Mate' : 'Criando Arte Gaúcha'}
+                {chatId === 'default' ? 'Papo de Galpão' : 'Prosa Criada'}
               </span>
             </div>
           </div>
@@ -206,6 +215,15 @@ function ChatApp() {
 
         <form className="input-area" onSubmit={handleSend}>
           <div className="input-wrapper">
+            <button 
+              type="button" 
+              className="action-btn" 
+              title="Gaucho Creator"
+              onClick={() => handleSend(null, 'creator')}
+              disabled={loading || !input.trim()}
+            >
+              <Palette size={20} color={input.trim() ? "#fde047" : "#666"} />
+            </button>
             <input 
               type="text" 
               placeholder="Fala aí, tchê..." 
