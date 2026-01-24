@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Cloud, CloudRain, Sun, CloudLightning, Thermometer, Wind } from 'lucide-react';
 
-function Weather() {
+function Weather({ externalLocation }) {
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -9,8 +9,23 @@ function Weather() {
   useEffect(() => {
     const fetchWeather = async () => {
       try {
+        let lat = -30.0331;
+        let lon = -51.23;
+
+        // Try to get dynamic coordinates if geolocation is available
+        if ("geolocation" in navigator) {
+          const pos = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+          }).catch(() => null);
+
+          if (pos) {
+            lat = pos.coords.latitude;
+            lon = pos.coords.longitude;
+          }
+        }
+
         // Using a free, no-key weather API (Open-Meteo)
-        const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-30.0331&longitude=-51.23&current_weather=true');
+        const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
         const data = await response.json();
         setWeather(data.current_weather);
       } catch (err) {
@@ -38,7 +53,7 @@ function Weather() {
 
   return (
     <div className="weather-widget">
-      <div className="weather-location">Porto Alegre, RS</div>
+      <div className="weather-location">{externalLocation || 'Porto Alegre, RS'}</div>
       <div className="weather-main">
         {getWeatherIcon(weather.weathercode)}
         <span className="weather-temp">{Math.round(weather.temperature)}°C</span>

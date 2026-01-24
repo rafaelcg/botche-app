@@ -40,10 +40,13 @@
 - [x] **Gemini 2.0 Pro**: Added the latest Gemini 2.0 Pro experimental model to the selection.
 - [x] **Scrollbar Polish**: Added a custom, slim scrollbar for a more premium look.
 - [x] **Bug Fix**: Fixed a React reference error (missing `messagesEndRef`) and added a global `ErrorBoundary` for stability.
-- [x] **Context Optimization**: Aggressively pruned context to prevent OpenRouter 400 errors.
+- [x] **Context Optimization**: Aggressively pruned context to prevent OpenRouter 400 errors. (Updated to 5 messages for better memory).
 - [x] **Safety Fix**: Implemented a secondary role-consolidation pass to ensure payload validity with strict models.
 - [x] **Gaucho Lexicon**: Added a dedicated dictionary component for regionalisms.
 - [x] **Weather Widget**: Added real-time weather for Porto Alegre in the header. (Fixed visibility in ChatApp)
+- [x] **Dynamic Location**: Integrated geolocation and reverse geocoding to show the user's city in the weather widget.
+- [x] **Gemini 2.0 Pro**: Added the latest Gemini 2.0 Pro experimental model to the selection.
+- [x] **Model Selector**: Premium UI for choosing between Gemini, DeepSeek, etc.
 - [x] **Dynamic Titles**: Improved title generation logic to update default titles with actual summaries.
 - [x] **Landing Page**: Updated to reflect the latest multi-model engine (Gemini 2.0 + DeepSeek).
 

@@ -36,6 +36,25 @@ function ChatApp() {
     return localStorage.getItem('botche_user_id') || `user_${Math.random().toString(36).substring(2, 15)}`;
   });
 
+  const [location, setLocation] = useState('Porto Alegre, RS');
+
+  useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=pt`);
+          const data = await res.json();
+          if (data.city) {
+            setLocation(`${data.city}, ${data.principalSubdivisionCode || 'RS'}`);
+          }
+        } catch (err) {
+          console.log("Geocoding failed, using default");
+        }
+      });
+    }
+  }, []);
+
   useEffect(() => {
     if (isAuthLoaded && clerkUserId) {
       setUserId(clerkUserId);
@@ -74,9 +93,9 @@ function ChatApp() {
   };
 
   const models = [
-    { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3 (SOTA)', desc: 'Raciocínio avançado', icon: <Cpu size={14} /> },
+    { id: 'google/gemini-2.0-pro-exp-02-05:free', name: 'Gemini 2.0 Pro', desc: 'Superior e detalhado', icon: <Cpu size={14} /> },
     { id: 'google/gemini-2.0-flash-001', name: 'Gemini 2.0 Flash', desc: 'Rápido e inteligente', icon: <Zap size={14} /> },
-    { id: 'google/gemini-2.0-flash-lite-001', name: 'Gemini Lite', desc: 'Leve e eficiente', icon: <Sparkles size={14} /> },
+    { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3', desc: 'Raciocínio avançado', icon: <Sparkles size={14} /> },
     { id: 'mistralai/mistral-7b-instruct', name: 'Mistral 7B', desc: 'Equilibrado', icon: <MessageSquare size={14} /> },
   ];
 
@@ -374,7 +393,7 @@ function ChatApp() {
             </div>
           </div>
           <div className="header-location">
-            <Weather />
+            <Weather externalLocation={location} />
             <button className="lexicon-trigger" onClick={() => setIsLexiconOpen(true)} title="Dicionário">
               <BookOpen size={18} />
               <span>Léxico</span>

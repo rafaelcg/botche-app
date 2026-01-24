@@ -261,8 +261,9 @@ app.post('/api/chat', async (req, res) => {
     
     // Final consolidation: ensure no consecutive roles after slicing
     // Reduced history for free models to avoid 400 errors (context size vs safety overhead)
-    let finalMessages = consolidatedMessages.length > 6 
-      ? [consolidatedMessages[0], ...consolidatedMessages.slice(-2)]
+    // RALPH IMPROVEMENT: Increased history to last 5 messages for better continuity while maintaining safety.
+    let finalMessages = consolidatedMessages.length > 10 
+      ? [consolidatedMessages[0], ...consolidatedMessages.slice(-5)]
       : consolidatedMessages;
 
     // Filter out messages with empty content which can cause 400 errors
@@ -295,6 +296,31 @@ app.post('/api/chat', async (req, res) => {
       let success = false;
       let currentModel = selectedModel;
       let modelIndex = -1;
+
+      // Special handling for direct DeepSeek if API key is provided
+      if (process.env.DEEPSEEK_API_KEY && (currentModel.includes('deepseek') || currentModel === 'default')) {
+        console.log("Attempting direct DeepSeek API call...");
+        try {
+          const dsResponse = await axios.post("https://api.deepseek.com/chat/completions", {
+            model: "deepseek-chat",
+            messages: finalMessages
+          }, {
+            headers: {
+              "Authorization": `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+              "Content-Type": "application/json"
+            },
+            timeout: 20000
+          });
+
+          if (dsResponse.data && dsResponse.data.choices && dsResponse.data.choices[0]) {
+            responseText = dsResponse.data.choices[0].message.content;
+            success = true;
+          }
+        } catch (dsError) {
+          console.error("Direct DeepSeek Error:", dsError.response?.data || dsError.message);
+          console.log("Falling back to OpenRouter/Gemini...");
+        }
+      }
 
       while (!success && modelIndex < fallbackModels.length) {
         try {
