@@ -47,9 +47,6 @@ const pool = new Pool({
 // Image Generation setup (Mock for now, can be integrated with actual provider)
 const generateImage = async (prompt) => {
   console.log(`Generating image for: ${prompt}`);
-  // In a real scenario, this would call OpenAI DALL-E or similar via OpenRouter
-  // For the MVP and demo purposes, we can use a placeholder or a specific API if available
-  // Let's assume we use pollinations.ai for a quick free demo of "Gaucho Creator"
   const encodedPrompt = encodeURIComponent(`gaucho style, rio grande do sul tradition, ${prompt}, realistic, high quality`);
   return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&nologo=true`;
 };
@@ -93,6 +90,10 @@ const initDb = async () => {
 initDb();
 
 // Routes
+app.get('/health', (req, res) => {
+  res.json({ status: 'OK', message: 'Tudo bueno por aqui, tchê!' });
+});
+
 app.get('/api/messages', async (req, res) => {
   const { chat_id } = req.query;
   try {
@@ -173,45 +174,76 @@ app.post('/api/chat', async (req, res) => {
       { role: "user", content: message }
     ].filter(msg => msg.content && msg.content.trim() !== '');
 
+    // Consolidate consecutive messages with same role
+    const consolidatedMessages = [];
+    messages.forEach((msg, idx) => {
+      if (idx > 0 && msg.role === consolidatedMessages[consolidatedMessages.length - 1].role) {
+        consolidatedMessages[consolidatedMessages.length - 1].content += "\n" + msg.content;
+      } else {
+        consolidatedMessages.push({ ...msg });
+      }
+    });
+
     if (process.env.OPENROUTER_API_KEY) {
       const selectedModel = requestedModel || process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free";
-      console.log(`Using OpenRouter (${selectedModel}) for Botchê...`);
-      try {
-        // Sort out roles to avoid consecutive user messages (some APIs are strict)
-        const consolidatedMessages = [];
-        messages.forEach((msg, idx) => {
-          if (idx > 0 && msg.role === consolidatedMessages[consolidatedMessages.length - 1].role) {
-            consolidatedMessages[consolidatedMessages.length - 1].content += "\n" + msg.content;
-          } else {
-            consolidatedMessages.push({ ...msg });
-          }
-        });
+      const fallbackModels = [
+        "google/gemini-2.0-flash-lite-preview-02-05:free",
+        "mistralai/mistral-7b-instruct:free",
+        "google/gemini-2.0-flash-exp:free"
+      ];
 
-        const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
-          model: selectedModel,
-          messages: consolidatedMessages
-        }, {
-          headers: {
-            "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/rafaelcg/botche-app",
-            "X-Title": "Botchê Assistant"
+      console.log(`Using OpenRouter (${selectedModel}) for Botchê...`);
+      
+      let success = false;
+      let currentModel = selectedModel;
+      let modelIndex = -1;
+
+      while (!success && modelIndex < fallbackModels.length) {
+        try {
+          const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
+            model: currentModel,
+            messages: consolidatedMessages
+          }, {
+            headers: {
+              "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": "https://github.com/rafaelcg/botche-app",
+              "X-Title": "Botchê Assistant"
+            },
+            timeout: 15000 
+          });
+          
+          if (response.data && response.data.choices && response.data.choices[0]) {
+            responseText = response.data.choices[0].message.content;
+            success = true;
+          } else {
+            throw new Error("Invalid response from AI provider");
           }
-        });
-        
-        if (response.data && response.data.choices && response.data.choices[0]) {
-          responseText = response.data.choices[0].message.content;
-        } else {
-          console.error("Unexpected OpenRouter response format:", JSON.stringify(response.data));
-          throw new Error("Invalid response from AI provider");
+        } catch (orError) {
+          console.error(`Error with model ${currentModel}:`, orError.response?.data?.error?.message || orError.message);
+          modelIndex++;
+          if (modelIndex < fallbackModels.length) {
+            currentModel = fallbackModels[modelIndex];
+            console.log(`Falling back to ${currentModel}...`);
+          } else {
+            console.log("All OpenRouter models failed, trying direct Gemini...");
+            break;
+          }
         }
-      } catch (orError) {
-        console.error("OpenRouter Error Full Data:", JSON.stringify(orError.response?.data, null, 2));
-        throw orError;
       }
-    } else {
+
+      if (!success && model) {
+        const fullPrompt = `${systemPrompt}\n\nHistory:\n${history.map(m => `${m.role}: ${m.content}`).join('\n')}\n\nUser: ${message}\nBotchê:`;
+        const result = await model.generateContent(fullPrompt);
+        responseText = result.response.text();
+        success = true;
+      }
+
+      if (!success) {
+        throw new Error("All AI providers failed. Bah, o mate esfriou!");
+      }
+    } else if (model) {
       console.log("Using Direct Gemini for Botchê...");
-      // For Gemini direct, we still use full prompt string for simplicity in this MVP
       const fullPrompt = `${systemPrompt}\n\nHistory:\n${history.map(m => `${m.role}: ${m.content}`).join('\n')}\n\nUser: ${message}\nBotchê:`;
       const result = await model.generateContent(fullPrompt);
       responseText = result.response.text();
@@ -227,7 +259,6 @@ app.post('/api/chat', async (req, res) => {
         const parts = responseText.split(/GERANDO IMAGEM:/i);
         imagePromptLine = parts[1].split('\n')[0].trim();
       } else {
-        // Fallback: use user message as prompt if mode is creator but AI forgot the tag
         imagePromptLine = message;
       }
 
@@ -253,9 +284,15 @@ app.post('/api/chat', async (req, res) => {
 });
 
 app.delete('/api/messages', async (req, res) => {
+  const { chat_id } = req.query;
   try {
-    await pool.query('DELETE FROM messages');
-    res.json({ message: 'History cleared' });
+    if (chat_id) {
+      await pool.query('DELETE FROM messages WHERE chat_id = $1', [chat_id]);
+      res.json({ message: `History for chat ${chat_id} cleared` });
+    } else {
+      await pool.query('DELETE FROM messages');
+      res.json({ message: 'All history cleared' });
+    }
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

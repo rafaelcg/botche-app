@@ -20,7 +20,16 @@ const regionalisms = {
   "cusco": "Cachorro pequeno ou sem raça definida.",
   "guaiaca": "Cinto largo de couro com bolsos.",
   "bombacha": "Calça típica larga usada pelos gaúchos.",
-  "viva a prenda": "Saudação respeitosa às mulheres gaúchas."
+  "viva a prenda": "Saudação respeitosa às mulheres gaúchas.",
+  "que tal": "Como vai? Ou 'O que acha?'.",
+  "estropiado": "Muito cansado, acabado.",
+  "entrevero": "Confusão, mistura de coisas (também um prato típico).",
+  "de vereda": "Imediatamente, logo de cara.",
+  "ficar de luto": "Estar chateado ou em silêncio.",
+  "pedir cancha": "Pedir licença ou espaço.",
+  "quebra-galho": "Solução improvisada.",
+  "dar de veda": "Ignorar, não dar bola.",
+  "arrastar a asa": "Paquerar, estar interessado em alguém."
 };
 
 module.exports = regionalisms;

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock, Download, Image as ImageIcon } from 'lucide-react';
+import { Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, Palette, Plus, Clock, Download, Image as ImageIcon, Sparkles, Zap, Cpu } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
+import SpeechToText from './SpeechToText';
 
 const API_URL = import.meta.env.PROD ? '/api' : 'http://localhost:3001/api';
 
@@ -16,21 +17,20 @@ function ChatApp() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatId, setChatId] = useState(localStorage.getItem('botche_chat_id') || 'default');
-  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'deepseek/deepseek-chat');
+  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'google/gemini-2.0-flash-exp:free');
   const [chats, setChats] = useState([]);
   const messagesEndRef = useRef(null);
 
   const models = [
-    { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3 (SOTA)' },
-    { id: 'google/gemini-2.0-flash-001', name: 'Gemini 2.0 Flash' },
-    { id: 'google/gemini-2.0-flash-lite-001', name: 'Gemini 2.0 Lite' },
-    { id: 'mistralai/mistral-7b-instruct', name: 'Mistral 7B' },
+    { id: 'google/gemini-2.0-flash-exp:free', name: 'Gemini 2.0 Flash', desc: 'Rápido e inteligente', icon: <Zap size={14} /> },
+    { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3', desc: 'Raciocínio avançado', icon: <Cpu size={14} /> },
+    { id: 'google/gemini-2.0-flash-lite-preview-02-05:free', name: 'Gemini Lite', desc: 'Leve e eficiente', icon: <Sparkles size={14} /> },
+    { id: 'mistralai/mistral-7b-instruct:free', name: 'Mistral 7B', desc: 'Equilibrado', icon: <MessageSquare size={14} /> },
   ];
 
-  const handleModelChange = (e) => {
-    const model = e.target.value;
-    setSelectedModel(model);
-    localStorage.setItem('botche_model', model);
+  const handleModelSelect = (modelId) => {
+    setSelectedModel(modelId);
+    localStorage.setItem('botche_model', modelId);
   };
 
   const speak = (text) => {
@@ -110,7 +110,7 @@ function ChatApp() {
       fetchChats(); 
     } catch (err) {
       console.error("Error sending message:", err);
-      setMessages(prev => [...prev, { role: 'assistant', content: "Bah, deu um erro na lida! Tenta de novo, vivente.", mode: activeMode }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: "Bah, deu um erro na lida! Tenta de novo, vivente. O chimarrão entupiu a rede.", mode: activeMode }]);
     } finally {
       setLoading(false);
     }
@@ -141,6 +141,21 @@ function ChatApp() {
       setSidebarOpen(false);
     } catch (err) {
       console.error("Error clearing history:", err);
+    }
+  };
+
+  const deleteChat = async (e, id) => {
+    e.stopPropagation();
+    if (!confirm("Quer mesmo apagar essa prosa, vivente?")) return;
+    try {
+      await fetch(`${API_URL}/messages?chat_id=${id}`, { method: 'DELETE' });
+      if (chatId === id) {
+        setChatId('default');
+        localStorage.setItem('botche_chat_id', 'default');
+      }
+      fetchChats();
+    } catch (err) {
+      console.error("Error deleting chat:", err);
     }
   };
 
@@ -178,31 +193,47 @@ function ChatApp() {
           <div className="chat-list">
             {chats.length === 0 && <p className="empty-history">Nenhuma prosa ainda.</p>}
             {[...new Set(['default', ...chats])].map(id => (
-              <button 
+              <div 
                 key={id} 
-                className={`chat-item ${chatId === id ? 'active' : ''}`}
+                className={`chat-item-wrapper ${chatId === id ? 'active' : ''}`}
                 onClick={() => switchChat(id)}
               >
-                <MessageSquare size={14} />
-                <span className="chat-title">{id === 'default' ? 'Conversa Inicial' : 'Prosa Gaudéria'}</span>
-              </button>
+                <div className="chat-item-content">
+                  <MessageSquare size={14} />
+                  <span className="chat-title">{id === 'default' ? 'Conversa Inicial' : `Prosa ${id.substring(id.length - 4)}`}</span>
+                </div>
+                {id !== 'default' && (
+                  <button className="delete-chat-mini" onClick={(e) => deleteChat(e, id)}>
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
             ))}
           </div>
 
-          <p className="sidebar-label" style={{ marginTop: '30px' }}>Configurações</p>
+          <p className="sidebar-label" style={{ marginTop: '30px' }}>Motor de IA</p>
           
-          <div className="model-selector-container">
-            <label className="input-label">Motor de IA</label>
-            <select value={selectedModel} onChange={handleModelChange} className="select-input">
-              {models.map(m => (
-                <option key={m.id} value={m.id}>{m.name}</option>
-              ))}
-            </select>
+          <div className="model-grid">
+            {models.map(m => (
+              <div 
+                key={m.id} 
+                className={`model-option ${selectedModel === m.id ? 'active' : ''}`}
+                onClick={() => handleModelSelect(m.id)}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  {m.icon}
+                  <span className="model-name">{m.name}</span>
+                </div>
+                <span className="model-desc">{m.desc}</span>
+              </div>
+            ))}
           </div>
 
+          <p className="sidebar-label" style={{ marginTop: '30px' }}>Preferências</p>
           <button 
             className={`mode-btn ${voiceEnabled ? 'active' : ''}`}
             onClick={() => setVoiceEnabled(!voiceEnabled)}
+            style={{ width: '100%', marginBottom: '10px' }}
           >
             {voiceEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
             Voz: {voiceEnabled ? 'Ligada' : 'Desligada'}
@@ -226,7 +257,7 @@ function ChatApp() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div className="status-dot"></div>
               <span className="header-title">
-                {chatId === 'default' ? 'Papo de Galpão' : 'Prosa Criada'}
+                {chatId === 'default' ? 'Papo de Galpão' : 'Prosa Gaudéria'}
               </span>
             </div>
           </div>
@@ -282,6 +313,10 @@ function ChatApp() {
 
         <form className="input-area" onSubmit={handleSend}>
           <div className="input-wrapper">
+            <SpeechToText 
+              onTranscript={(text) => setInput(prev => prev ? `${prev} ${text}` : text)} 
+              disabled={loading} 
+            />
             <button 
               type="button" 
               className={`action-btn ${mode === 'creator' ? 'active' : ''}`}

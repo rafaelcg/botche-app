@@ -8,6 +8,21 @@
   --accent: #fde047;
 }
 
+.pulse-animation {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.7; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.listening {
+  background: rgba(218, 18, 26, 0.1) !important;
+  border-color: rgba(218, 18, 26, 0.3) !important;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -102,6 +117,66 @@ body {
   text-align: left;
 }
 
+.chat-item-wrapper {
+  width: 100%;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+
+.chat-item-wrapper:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.chat-item-wrapper.active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 225, 0, 0.2);
+  color: var(--accent);
+}
+
+.chat-item-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.delete-chat-mini {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  opacity: 0;
+}
+
+.chat-item-wrapper:hover .delete-chat-mini {
+  opacity: 1;
+}
+
+.delete-chat-mini:hover {
+  background: rgba(218, 18, 26, 0.2);
+  color: var(--rs-red);
+}
+
 .chat-item:hover {
   background: rgba(255, 255, 255, 0.08);
   color: white;
@@ -118,6 +193,48 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.model-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.model-option {
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all 0.2s;
+}
+
+.model-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.model-option.active {
+  background: rgba(253, 224, 71, 0.05);
+  border-color: rgba(253, 224, 71, 0.3);
+}
+
+.model-option.active .model-name {
+  color: var(--accent);
+}
+
+.model-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.model-desc {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.4);
 }
 
 .input-label {
