@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const { Pool } = require('pg');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const axios = require('axios');
 const regionalisms = require('./regionalisms');
 
 const path = require('path');
@@ -89,17 +90,26 @@ app.post('/api/chat', async (req, res) => {
     // Save user message
     await pool.query('INSERT INTO messages (role, content, mode) VALUES ($1, $2, $3)', ['user', message, mode]);
 
-    // Generate AI response
-    const chat = model.startChat({
-      history: [], // For simplicity, we can load history here if needed
-      generationConfig: {
-        maxOutputTokens: 1000,
-      },
-    });
-
+    let responseText = "";
     const fullPrompt = `${systemPrompt}\n\nUser: ${message}\nBotchê:`;
-    const result = await model.generateContent(fullPrompt);
-    const responseText = result.response.text();
+
+    if (process.env.OPENROUTER_API_KEY) {
+      console.log("Using OpenRouter for Botchê...");
+      const response = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
+        model: process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
+        messages: [{ role: "user", content: fullPrompt }]
+      }, {
+        headers: {
+          "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+          "Content-Type": "application/json"
+        }
+      });
+      responseText = response.data.choices[0].message.content;
+    } else {
+      console.log("Using Direct Gemini for Botchê...");
+      const result = await model.generateContent(fullPrompt);
+      responseText = result.response.text();
+    }
 
     // Save AI response
     await pool.query('INSERT INTO messages (role, content, mode) VALUES ($1, $2, $3)', ['assistant', responseText, mode]);
@@ -121,8 +131,8 @@ app.delete('/api/messages', async (req, res) => {
 });
 
 // Catch-all to serve index.html
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+app.get('/(.*)', (req, res) => {
+    res.sendFile(path.join(__dirname, '../client/dist/index.html'));
 });
 
 app.listen(port, () => {
