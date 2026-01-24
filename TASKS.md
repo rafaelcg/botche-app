@@ -42,6 +42,7 @@
 - [x] **Context Optimization**: Aggressively pruned context to prevent OpenRouter 400 errors.
 - [x] **Safety Fix**: Implemented a secondary role-consolidation pass to ensure payload validity with strict models.
 - [x] **Gaucho Lexicon**: Added a dedicated dictionary component for regionalisms.
+- [x] **Weather Widget**: Added real-time weather for Porto Alegre in the header.
 - [x] **Landing Page**: Updated to reflect the latest multi-model engine (Gemini 2.0 + DeepSeek).
 
 **100/100 PRODUCTION READY. LIDA CONCLUÍDA.**
