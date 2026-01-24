@@ -360,7 +360,6 @@ function ChatApp() {
               <BookOpen size={18} />
               <span>Léxico</span>
             </button>
-            <span className="location-text">Rio Grande do Sul • Brasil</span>
           </div>
         </header>
 
