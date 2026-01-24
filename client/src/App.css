@@ -738,27 +738,57 @@ input {
   }
 }
 
-.clear-btn {
+/* Setting Buttons */
+.mode-btn {
   width: 100%;
-  padding: 10px;
-  background: rgba(218, 18, 26, 0.05);
-  border: 1px solid rgba(218, 18, 26, 0.1);
-  border-radius: 10px;
-  color: rgba(218, 18, 26, 0.6);
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.7);
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 0.75rem;
+  gap: 12px;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
 
+.mode-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.mode-btn.active {
+  background: rgba(253, 224, 71, 0.05);
+  border-color: rgba(253, 224, 71, 0.3);
+  color: var(--accent);
+}
+
+.clear-btn {
+  width: 100%;
+  padding: 12px;
+  background: rgba(218, 18, 26, 0.04);
+  border: 1px solid rgba(218, 18, 26, 0.15);
+  border-radius: 12px;
+  color: rgba(218, 18, 26, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 10px;
+}
+
 .clear-btn:hover {
   background: rgba(218, 18, 26, 0.1);
-  color: var(--rs-red);
-  border-color: var(--rs-red);
+  color: #ff4d4d;
+  border-color: #ff4d4d;
 }
 
 .lexicon-trigger span {

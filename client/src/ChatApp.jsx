@@ -276,9 +276,11 @@ function ChatApp() {
           <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
             BOTCHÊ
           </div>
-          <button className="close-sidebar" onClick={() => setSidebarOpen(false)}>
-            <X size={24} />
-          </button>
+          {sidebarOpen && (
+            <button className="close-sidebar" onClick={() => setSidebarOpen(false)}>
+              <X size={24} />
+            </button>
+          )}
         </div>
 
         <div className="auth-section">
