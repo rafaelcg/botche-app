@@ -104,8 +104,8 @@ app.post('/api/chat', async (req, res) => {
     const result = await pool.query('SELECT role, content, mode FROM messages ORDER BY created_at ASC');
     const history = result.rows.map(row => ({
       role: row.role === 'assistant' ? 'assistant' : 'user',
-      content: row.content
-    }));
+      content: row.content || ''
+    })).filter(msg => msg.content.trim() !== '');
 
     // Save user message
     await pool.query('INSERT INTO messages (role, content, mode) VALUES ($1, $2, $3)', ['user', message, mode]);
@@ -117,7 +117,7 @@ app.post('/api/chat', async (req, res) => {
       { role: "system", content: systemPrompt },
       ...history,
       { role: "user", content: message }
-    ];
+    ].filter(msg => msg.content && msg.content.trim() !== '');
 
     if (process.env.OPENROUTER_API_KEY) {
       console.log(`Using OpenRouter (${process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-exp:free'}) for Botchê...`);
