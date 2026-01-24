@@ -1,4 +1,4 @@
-# Gaucho AI Assistant 🧉
+# Botchê Assistant 🧉
 
 O assistente virtual mais bagual do Rio Grande! 
 

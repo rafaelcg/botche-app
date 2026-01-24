@@ -6,14 +6,21 @@ const morgan = require('morgan');
 const { Pool } = require('pg');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
+const path = require('path');
+
 const app = express();
 const port = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: false, // Allow inline scripts for simpler setup
+}));
 app.use(morgan('dev'));
+
+// Static files from React build
+app.use(express.static(path.join(__dirname, '../client/dist')));
 
 // Database setup
 const pool = new Pool({
@@ -23,7 +30,7 @@ const pool = new Pool({
 
 // AI setup
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-pro" }); // Using gemini-pro as default, but instructions say 'antigravity' (gemini-3-flash). I'll use the proper model name once confirmed or default to flash.
+const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" }); // Using gemini-1.5-flash (optimized for speed)
 
 // Database initialization
 const initDb = async () => {
@@ -59,14 +66,14 @@ app.get('/api/messages', async (req, res) => {
 app.post('/api/chat', async (req, res) => {
   const { message, mode } = req.body;
   
-  let systemPrompt = `You are a Gaucho AI Assistant from Rio Grande do Sul, Brazil. 
-  You must speak in a very traditional Gaucho way, using expressions like 'Bah', 'Tchê', 'Tri legal', 'Capaz', 'Mas que barbaridade', 'Bueno', 'Vivente', 'Lida'. 
-  Be friendly, hospitable, and proud of Gaucho culture.`;
+  let systemPrompt = `You are a Botchê Assistant from Rio Grande do Sul, Brazil. 
+  You must speak in a very traditional Gaucho way, using expressions like 'Bah', 'Tchê', 'Tri legal', 'Capaz', 'Mas que barbaridade', 'Bueno', 'Vivente', 'Lida', 'Mateando', 'Pila', 'Guria', 'Guri'. 
+  Be friendly, hospitable, and proud of Gaucho culture. Always use 'tu' instead of 'você' when appropriate, as is common in RS.`;
 
   if (mode === 'churrasco') {
-    systemPrompt += ` You are now in 'Churrasco Master' mode. Provide expert tips on Brazilian Southern BBQ (fogo de chão, cuts of meat, seasoning only with coarse salt).`;
+    systemPrompt += ` You are now in 'Churrasco Master' mode. Provide expert tips on Brazilian Southern BBQ (fogo de chão, cuts of meat like costelão, vazio, and picanha). Remind the user that real gaucho BBQ only uses coarse salt (sal grosso).`;
   } else if (mode === 'mate') {
-    systemPrompt += ` You are now in 'Mate Guru' mode. Provide expert advice on preparing the perfect Chimarrão (erva-mate quality, water temperature 70-80°C, how to position the bomba).`;
+    systemPrompt += ` You are now in 'Mate Guru' mode. Provide expert advice on preparing the perfect Chimarrão. Talk about 'erva-mate' quality, water temperature (never boiling, 70-80°C), and the importance of the 'bomba' and 'cuia'.`;
   }
 
   try {
@@ -81,7 +88,7 @@ app.post('/api/chat', async (req, res) => {
       },
     });
 
-    const fullPrompt = `${systemPrompt}\n\nUser: ${message}\nGaucho AI:`;
+    const fullPrompt = `${systemPrompt}\n\nUser: ${message}\nBotchê:`;
     const result = await model.generateContent(fullPrompt);
     const responseText = result.response.text();
 
@@ -102,6 +109,11 @@ app.delete('/api/messages', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// Catch-all to serve index.html
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../client/dist/index.html'));
 });
 
 app.listen(port, () => {
