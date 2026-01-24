@@ -103,7 +103,7 @@ app.post('/api/chat', async (req, res) => {
   try {
     const result = await pool.query('SELECT role, content, mode FROM messages ORDER BY created_at ASC');
     const history = result.rows.map(row => ({
-      role: row.role,
+      role: row.role === 'assistant' ? 'assistant' : 'user',
       content: row.content
     }));
 
