@@ -48,6 +48,8 @@
 - [x] **Gemini 2.0 Pro**: Added the latest Gemini 2.0 Pro experimental model to the selection.
 - [x] **Model Selector**: Premium UI for choosing between Gemini, DeepSeek, etc.
 - [x] **Dynamic Titles**: Improved title generation logic to update default titles with actual summaries.
+- [x] **Weather Tooltips**: Added weather condition descriptions to the weather widget tooltip.
+- [x] **Context Optimization**: Increased history to 7 messages for better conversational memory.
 - [x] **Landing Page**: Updated to reflect the latest multi-model engine (Gemini 2.0 + DeepSeek).
 
 **100/100 PRODUCTION READY. LIDA CONCLUÍDA. VIVA O RIO GRANDE!**

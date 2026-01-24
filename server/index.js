@@ -261,9 +261,9 @@ app.post('/api/chat', async (req, res) => {
     
     // Final consolidation: ensure no consecutive roles after slicing
     // Reduced history for free models to avoid 400 errors (context size vs safety overhead)
-    // RALPH IMPROVEMENT: Increased history to last 5 messages for better continuity while maintaining safety.
+    // RALPH IMPROVEMENT: Increased history to last 7 messages for better continuity while maintaining safety.
     let finalMessages = consolidatedMessages.length > 10 
-      ? [consolidatedMessages[0], ...consolidatedMessages.slice(-5)]
+      ? [consolidatedMessages[0], ...consolidatedMessages.slice(-7)]
       : consolidatedMessages;
 
     // Filter out messages with empty content which can cause 400 errors

@@ -43,6 +43,18 @@ function Weather({ externalLocation }) {
   if (loading) return null;
   if (!weather) return null;
 
+  const getWeatherDescription = (code) => {
+    const codes = {
+      0: 'Céu limpo',
+      1: 'Principalmente limpo', 2: 'Parcialmente nublado', 3: 'Encoberto',
+      45: 'Nevoeiro', 48: 'Nevoeiro com geada',
+      51: 'Garoa leve', 53: 'Garoa moderada', 55: 'Garoa densa',
+      61: 'Chuva leve', 63: 'Chuva moderada', 65: 'Chuva forte',
+      95: 'Trovoada', 96: 'Trovoada com granizo', 99: 'Trovoada forte'
+    };
+    return codes[code] || 'Tempo firme';
+  };
+
   const getWeatherIcon = (code) => {
     if (code === 0) return <Sun size={16} className="text-yellow-400" />;
     if ([1, 2, 3].includes(code)) return <Cloud size={16} className="text-gray-300" />;
@@ -52,7 +64,7 @@ function Weather({ externalLocation }) {
   };
 
   return (
-    <div className="weather-widget">
+    <div className="weather-widget" title={getWeatherDescription(weather.weathercode)}>
       <div className="weather-location">{externalLocation || 'Porto Alegre, RS'}</div>
       <div className="weather-main">
         {getWeatherIcon(weather.weathercode)}
