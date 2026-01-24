@@ -201,10 +201,17 @@ app.post('/api/chat', async (req, res) => {
     })).filter(msg => msg.content.trim() !== '');
 
     // Check if this is the first message for this chat to generate a title
-    const chatExists = await pool.query('SELECT 1 FROM chats WHERE id = $1', [chat_id]);
+    const chatExists = await pool.query('SELECT title FROM chats WHERE id = $1', [chat_id]);
     if (chatExists.rows.length === 0) {
       const title = await generateSummary(message);
       await pool.query('INSERT INTO chats (id, user_id, title) VALUES ($1, $2, $3)', [chat_id, user_id, title]);
+    } else {
+      // Update title occasionally or if it's still the default
+      const currentChat = chatExists.rows[0];
+      if (currentChat.title === 'Nova Prosa' || currentChat.title === 'Prosa Gaudéria') {
+         const newTitle = await generateSummary(message);
+         await pool.query('UPDATE chats SET title = $1 WHERE id = $2', [newTitle, chat_id]);
+      }
     }
 
     // Save user message

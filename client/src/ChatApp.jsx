@@ -8,6 +8,7 @@ import ReactMarkdown from 'react-markdown';
 import './App.css';
 import SpeechToText from './SpeechToText';
 import Lexicon from './Lexicon';
+import Weather from './Weather';
 import { 
   SignedIn, SignedOut, SignInButton, UserButton, 
   useUser, useAuth, SignOutButton 
@@ -356,6 +357,7 @@ function ChatApp() {
             </div>
           </div>
           <div className="header-location">
+            <Weather />
             <button className="lexicon-trigger" onClick={() => setIsLexiconOpen(true)} title="Dicionário">
               <BookOpen size={18} />
               <span>Léxico</span>

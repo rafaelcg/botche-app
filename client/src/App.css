@@ -700,14 +700,8 @@ input {
   .messages-container { padding: 20px 15px; }
   .message { max-width: 95%; font-size: 0.9rem; }
   .input-area { padding: 15px 15px 30px; }
-  .header-location { display: flex; align-items: center; }
-  .weather-location { display: none; }
-  .lexicon-trigger span { display: none; }
-  .lexicon-trigger { padding: 8px; border-radius: 50%; }
-  .weather-widget { display: flex; margin-right: 0; }
-  .weather-temp { font-size: 0.8rem; }
-  .weather-main { gap: 4px; }
-  .header-title { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px; }
+  .header-location { display: none; }
+  .header-title { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
 }
 
 /* Lexicon Modal */
