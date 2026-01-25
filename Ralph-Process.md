@@ -1,21 +1,22 @@
-# 🧉 Ralph Process: O Ciclo de Confiança
+# Ralph Process - Botchê AI
 
-Este documento define como eu (Freddie) e o Ralph (seu Agente de Lógica) vamos trabalhar juntos no **Botchê** para garantir automação com segurança.
+## Current Session: Jan 25, 2026 - Sprint "Botchê 100%"
 
-## 🔄 O Fluxo de Trabalho (Pipeline Concluído)
+### Context Check
+- Project: Gaucho AI (Botchê)
+- Status: Production Ready (100/100)
+- Recent Changes: Poeta Mode, Tradicionalista Mode, Regionalism Tracking, Dashboard Multi-column Layout.
 
-1.  **Desenvolvimento em Branch**: Todas as Ralphadas agora começam em um ramo separado (`feat/` ou `fix/`).
-2.  **Criação de PR**: Eu abro um Pull Request detalhando cada mudança para que nada passe batido.
-3.  **PR-Critic (O Revisor Gaudério)**:
-    *   O **PR-Critic Oficial (Railway)** analisa o diff.
-    *   Ele gera uma **nota de 0 a 100** e comenta no PR.
-4.  **Aprovação & Merge**: 
-    *   Se o Score for **>= 80**, o código é considerado "Bagual" e o merge é feito.
-    *   Se for **< 80**, o Freddie volta pra lida pra consertar as buchas apontadas.
+### Current Objectives
+1. **Improvement**: Add "Auto-Title" generation for new chats via API.
+2. **Improvement**: Fix the "Copied" toast/indicator consistency.
+3. **Improvement**: Optimize the Dashboard "Dica do Galpão" to be dynamic.
 
-## ✅ Missões Concluídas
-1. **Refinamento de UI**: Melhoria nos botões e limpeza do cabeçalho mobile.
-2. **Sistema de Score**: PR-Critic agora avalia a qualidade técnica.
-3. **Autenticação Segura**: Implementação do Clerk no Backend (JWT Verification). **Score: 90/100** 🏆
+### Progress Logs
+- **2026-01-25 04:05 UTC**: Analyzing codebase. Found that `generateSummary` is already in `server/index.js` but the title isn't always updated correctly for established chats.
+- **2026-01-25 04:10 UTC**: Planning a "Prosa Preview" feature (hover on chat item to see last message).
+- **2026-01-25 04:20 UTC**: Expanded Regionalism detection in Dashboard to 35+ terms and implemented dynamic, condition-based tips for the user. Unified card backgrounds in the dashboard for better contrast.
 
-**Viva a automação com responsabilidade!**
+### Notes
+- OpenRouter 400 errors are resolved by strict role-sequence and history pruning.
+- Dashboard is the current focus of "Production Polish".

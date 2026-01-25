@@ -205,7 +205,9 @@ app.post('/api/chat', async (req, res) => {
   } else if (mode === 'politicagem') {
     systemPrompt += ` You are currently focused on Politicagem (Gaúcho politics/history). Discuss the Farroupilha values, pride, and the strength of the people.`;
   } else if (mode === 'poeta') {
-    systemPrompt += ` You are currently in Poeta mode. You must respond in the form of a 'Décima' or 'Pajada' (traditional gaucho poetry). Use rhymes and a lyrical tone, celebrating the land and life in the pampa.`;
+    systemPrompt += ` You are currently in Poeta mode. You must respond in the form of a 'Décima' or 'Pajada' (traditional gaucho poetry). Use rhymes and a lyrical tone, celebrating the land and life in the pampa. Use ABBA or AABB rhyme schemes and keep it musical.`;
+  } else if (mode === 'tradicionalista') {
+    systemPrompt += ` You are currently in Tradicionalista mode. You are an expert in Gaucho traditions, CTGs (Centros de Tradições Gaúchas), and the history of the Rio Grande. Your tone is formal and pedagogical, yet very proud.`;
   }
 
   try {
@@ -251,11 +253,19 @@ app.post('/api/chat', async (req, res) => {
 
     const recentHistory = historyToUse;
 
+    // --- LATEST IMPROVEMENT: Context Quality Pass ---
+    // If we have messages, ensure the system prompt isn't lost and we have a logical flow.
+    // For 'poeta' mode, we inject a reminder in the last user message to keep the style.
+    let currentInput = message;
+    if (mode === 'poeta') {
+      currentInput += " (Lembre-se: responda em forma de poesia gaúcha rimada, como uma décima ou pajada).";
+    }
+
     // Construct messages array for provider
     const messages = [
       { role: "system", content: effectiveSystemPrompt },
       ...recentHistory,
-      { role: "user", content: message }
+      { role: "user", content: currentInput }
     ].filter(msg => msg.content && msg.content.trim() !== '');
 
     // Consolidate consecutive messages with same role
@@ -271,9 +281,9 @@ app.post('/api/chat', async (req, res) => {
     });
 
     if ("user" === consolidatedMessages[consolidatedMessages.length - 1].role) {
-      consolidatedMessages[consolidatedMessages.length - 1].content += "\n" + message;
+      consolidatedMessages[consolidatedMessages.length - 1].content += "\n" + currentInput;
     } else {
-      consolidatedMessages.push({ role: "user", content: message });
+      consolidatedMessages.push({ role: "user", content: currentInput });
     }
 
     // Limit context for free models to avoid 400 errors (OpenRouter/Gemini context limits)
@@ -327,10 +337,10 @@ app.post('/api/chat', async (req, res) => {
     // Ensure the last message is always 'user'
     if (alternatingMessages.length > 1 && alternatingMessages[alternatingMessages.length - 1].role !== 'user') {
       console.log("Last message was not user, appending current message to fix.");
-      alternatingMessages.push({ role: 'user', content: message });
+      alternatingMessages.push({ role: 'user', content: currentInput });
     } else if (alternatingMessages.length === 1) {
       // Only system prompt was added, add the current message
-      alternatingMessages.push({ role: 'user', content: message });
+      alternatingMessages.push({ role: 'user', content: currentInput });
     }
 
     finalMessages = alternatingMessages;

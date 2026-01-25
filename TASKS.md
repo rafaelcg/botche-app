@@ -59,5 +59,25 @@
 - [x] **Reliability Fix**: Updated default model to Gemini 2.0 Flash Lite for better stability on free tier and fixed role-sequence edge case.
 - [x] **Context Optimization**: Fixed history slicing to ensure it always starts with a 'user' role, maintaining strict sequence integrity for models like DeepSeek.
 - [x] **Landing Page**: Highlighted the new "Poeta" mode in the feature grid.
+- [x] **Dashboard Polish**: Added custom "Gaucho", "Tradition", and "Premium" badges to the dashboard UI.
+- [x] **Dashboard Logic**: Improved favorite mode display with emojis and better status indicators.
+- [x] **Regionalism Tracking**: Integrated real-time detection of Gaucho expressions in the Dashboard with expanded vocabulary (30+ terms).
+- [x] **Sentiment Analysis**: Added a "Sentimento da Prosa" card to the dashboard to track conversation positivity.
+- [x] **Dynamic Dashboard Tips**: Implemented a randomized "Dica do Galpão" system that adapts based on user activity (e.g., suggesting Poeta mode if not yet used).
+- [x] **UI Refinement**: Added better visual feedback for "Copy to Clipboard" with indexed state management.
+- [x] **Gaucho Lexicon**: Expanded to 80+ terms including traditional poetry and landscape vocabulary.
+- [x] **Poeta Mode Polish**: Injected contextual reminders to ensure AI stays in rhyme during Poeta mode.
+- [x] **Tradicionalista Mode**: Added a new mode for formal knowledge about Gaucho traditions and CTGs.
 
 **100/100 PRODUCTION READY. LIDA CONCLUÍDA. VIVA O RIO GRANDE!**
+
+## Ralph Sprint - Final Polish (Jan 25, 2026)
+- [x] **Dashboard Layout Revamp**: Upgraded the Galpão de Controle to a multi-column layout.
+- [x] **Contextual Tips**: Added a dedicated "Dica do Galpão" section to the dashboard to guide users on Poeta, Tradicionalista, and Image modes.
+- [x] **UI Refinement**: Improved card borders and spacing in the statistics view.
+- [x] **Visual Consistency**: Unified the color palette for specialty modes across the dashboard cards.
+- [x] **Message Actions**: Added "Copy to Clipboard" and "Share" buttons to assistant messages for better utility.
+- [x] **PWA Readiness**: Integrated manifest and meta tags for a "production-ready" mobile experience.
+- [x] **Input Optimization**: Fixed viewport scaling issues on mobile to prevent zooming when typing.
+- [x] **Weather Revamp**: Upgraded the weather widget with a cleaner UI, dynamic Gaucho-themed descriptions, and extra metadata (wind speed).
+

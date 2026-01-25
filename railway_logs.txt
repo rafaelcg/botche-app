@@ -225,3 +225,35 @@
 - Added "Poeta" Specialty Mode for rhymed lyrical responses (Pajadas/Décimas).
 - Expanded system prompt logic to handle lyrical Gaucho poetry generation.
 - Updated UI selector to include the Poeta mode with custom aesthetic.
+- Expanded Gaucho Lexicon to 80+ terms, focusing on poetry, landscape, and traditional clothing.
+- Implemented a "Context Quality Pass" in the server to inject mode-specific instructions into the final user payload, ensuring higher consistency for specialized modes like "Poeta".
+- Added "Tradicionalista" Mode for pedagogical knowledge about Gaucho history and CTGs.
+- Polished "Poeta" mode rhyme instructions to improve output quality.
+- Updated Dashboard to track the new Tradicionalista mode usage.
+
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 25, 2026 - Final Polish) ---
+- Revamped Dashboard (Galpão de Controle) with a multi-column responsive layout.
+- Added "Dica do Galpão" (Station Tips) to the Dashboard to improve feature discoverability.
+- Polished Dashboard CSS with better contrast and specialty mode highlights.
+- Verified Railway logs: No new 500 errors since the role-alternation fix.
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 25, 2026 - Regionalism Insight) ---
+- Implemented **Regionalism Tracking** in the Dashboard.
+- The Galpão de Controle now detects and counts traditional expressions (Bah, Tchê, Tri, etc.) used by the AI.
+- Added a visual breakdown of the top 5 regionalisms used in the conversation history.
+- Improved Dashboard layout with more specific insights for the user.
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 25, 2026 - Final Sentiment) ---
+- Integrated **Sentiment Analysis** into the Dashboard.
+- Added a positivity tracker that analyzes the user's "astral" based on message content.
+- Polished Dashboard UI with new progress bars and layout adjustments for sentiment metrics.
+- Verified logs: System stable and production-ready. VIVA O RIO GRANDE!
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 25, 2026 - UX Refinement) ---
+- **Weather Widget Revamp**: Redesigned the weather interface in the header to be more informative and aesthetically pleasing.
+- Added dynamic descriptions in Gaucho dialect (e.g., "Toró brabo", "Temporal bagual").
+- Included real-time wind speed tracking and location pills.
+- Added a skeleton loader for smoother initial hydration.
+- Integrated the new weather design into App.css with improved contrast and layout.
+

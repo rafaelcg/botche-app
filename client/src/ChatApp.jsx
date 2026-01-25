@@ -3,7 +3,7 @@ import {
   Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, 
   Palette, Plus, Clock, Download, Image as ImageIcon, 
   Sparkles, Zap, Cpu, BookOpen, LogOut, User as UserIcon,
-  LayoutDashboard
+  LayoutDashboard, Copy, Check, Share2
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
@@ -79,7 +79,31 @@ function ChatApp() {
     return parseInt(localStorage.getItem('botche_guest_count') || '0');
   });
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [copiedIndex, setCopiedIndex] = useState(null);
   const messagesEndRef = useRef(null);
+
+  const copyToClipboard = (text, index) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  const shareChat = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Botchê AI - Prosa Gaudéria',
+          text: 'Olha só essa prosa que eu tive com o Botchê!',
+          url: window.location.href,
+        });
+      } catch (err) {
+        console.log('Error sharing:', err);
+      }
+    } else {
+      copyToClipboard(window.location.href, 'url');
+      alert("Link da prosa copiado para a área de transferência!");
+    }
+  };
 
   const saveNote = (e) => {
     e.preventDefault();
@@ -111,6 +135,7 @@ function ChatApp() {
     { id: 'politicagem', name: 'Politicagem', icon: '📜', color: 'var(--rs-yellow)' },
     { id: 'creator', name: 'Artesão', icon: '🎨', color: '#fb923c' },
     { id: 'poeta', name: 'Poeta', icon: '✍️', color: '#a78bfa' },
+    { id: 'tradicionalista', name: 'Tradicionalista', icon: '🐎', color: '#ef4444' },
   ];
 
   const handleModelSelect = (modelId) => {
@@ -444,33 +469,49 @@ function ChatApp() {
                   </div>
                 </div>
               )}
-              {messages.map((msg, i) => (
                 <div key={i} className={`message ${msg.role} ${msg.imageUrl ? 'has-image' : ''}`}>
                   <div className="message-content">
                     {msg.role === 'assistant' ? (
-                      <ReactMarkdown 
-                        components={{
-                          img: ({node, ...props}) => {
-                            return (
-                              <div className="image-wrapper">
-                                <div className="image-skeleton">Carregando obra de arte...</div>
-                                <img {...props} alt="Botchê Art" loading="lazy" onLoad={(e) => e.target.previousSibling.style.display = 'none'} />
-                                <button className="download-btn" onClick={() => downloadImage(props.src)}>
-                                  <Download size={16} />
-                                </button>
-                              </div>
-                            );
-                          }
-                        }}
-                      >
-                        {msg.content}
-                      </ReactMarkdown>
+                      <>
+                        <ReactMarkdown 
+                          components={{
+                            img: ({node, ...props}) => {
+                              return (
+                                <div className="image-wrapper">
+                                  <div className="image-skeleton">Carregando obra de arte...</div>
+                                  <img {...props} alt="Botchê Art" loading="lazy" onLoad={(e) => e.target.previousSibling.style.display = 'none'} />
+                                  <button className="download-btn" onClick={() => downloadImage(props.src)}>
+                                    <Download size={16} />
+                                  </button>
+                                </div>
+                              );
+                            }
+                          }}
+                        >
+                          {msg.content}
+                        </ReactMarkdown>
+                        <div className="message-actions">
+                          <button 
+                            className="msg-action-btn" 
+                            onClick={() => copyToClipboard(msg.content, i)}
+                            title="Copiar prosa"
+                          >
+                            {copiedIndex === i ? <Check size={14} /> : <Copy size={14} />}
+                          </button>
+                          <button 
+                            className="msg-action-btn" 
+                            onClick={shareChat}
+                            title="Compartilhar"
+                          >
+                            <Share2 size={14} />
+                          </button>
+                        </div>
+                      </>
                     ) : (
                       msg.content
                     )}
                   </div>
                 </div>
-              ))}
               {loading && (
                 <div className="message assistant loading-dots">
                   <span>.</span><span>.</span><span>.</span>
