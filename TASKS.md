@@ -88,6 +88,8 @@
 - [x] **Mission System 2.0**: Overhauled the Missions card in the Dashboard with a progress bar, status badges, and descriptive quest names to gamify the "lida".
 - [x] **Dashboard Gamification**: Added a new mission "Guardião da Chama" for the Tradicionalista mode and polished the progress visualization.
 - [x] **Mission System 2.0**: Added "Lenda do Pampa" and "Astral Bueno" missions to the dashboard for deeper engagement.
+- [x] **Mission Expansion**: Added "Madrugador" (early message) and "Dicionarista" (opening the lexicon) missions to the Galpão de Controle.
+- [x] **Legendary Status**: Added "Gaudério de Raça" (300+ terms) level and mission to the Dashboard tracking.
 - [x] **Sentiment Analysis Polish**: Expanded keyword detection for a more accurate positivity score.
 - [x] **UI Polish**: Improved Dashboard card shadows and borders for a more "premium" feel.
 
@@ -95,5 +97,3 @@
 - [x] **Production Monitoring**: Real-time observability for Railway deployments via "Monitoramento da Estância" in Dashboard.
 - [ ] **Auth Expansion**: Multi-provider login (Google, GitHub) via Clerk.
 - [ ] **Performance**: 100/100 Lighthouse score on Landing Page.
-
-

@@ -20,7 +20,7 @@ import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
 import './Dashboard.css';
 
-const Dashboard = ({ user, chats, messages }) => {
+const Dashboard = ({ user, chats, messages, isLexiconOpen }) => {
   const [healthStatus, setHealthStatus] = useState({ status: 'Verificando...', latency: null });
   const [dbStatus, setDbStatus] = useState('Verificando...');
 
@@ -127,6 +127,7 @@ const Dashboard = ({ user, chats, messages }) => {
   if (regionalismCount > 50) { gauderioLevel = "Gaudério de Respeito"; gauderioIcon = "⚔️"; }
   if (regionalismCount > 100) { gauderioLevel = "Patrão do Galpão"; gauderioIcon = "👑"; }
   if (regionalismCount > 200) { gauderioLevel = "Lenda do Pampa"; gauderioIcon = "🌟"; }
+  if (regionalismCount > 300) { gauderioLevel = "Gaudério de Raça"; gauderioIcon = "🥩"; }
 
   // Statistics for Charts
   const messagesByDay = messages.reduce((acc, msg) => {
@@ -195,9 +196,15 @@ const Dashboard = ({ user, chats, messages }) => {
     { id: 'tradicion', name: 'Guardião da Chama', done: (modes.tradicionalista || 0) > 0, icon: '🐎', desc: 'Falou com o Tradicionalista.' },
     { id: 'artisan', name: 'Artesão Digital', done: (modes.creator || 0) > 0, icon: '🎨', desc: 'Gerou uma imagem.' },
     { id: 'farrapo', name: 'Farrapo Invicto', done: (modes.politicagem || 0) > 0, icon: '📜', desc: 'Debateu no modo Politicagem.' },
+    { id: 'early_bird', name: 'Madrugador', done: messages.some(m => {
+      const hour = new Date(m.created_at || Date.now()).getHours();
+      return hour >= 5 && hour <= 8;
+    }), icon: '🌅', desc: 'Mandou mensagem entre 5h e 8h.' },
     { id: 'gauderio', name: 'Gaudério de Respeito', done: regionalismCount > 50, icon: '⚔️', desc: '50+ regionalismos detectados.' },
     { id: 'legend', name: 'Lenda do Pampa', done: regionalismCount > 200, icon: '🌟', desc: '200+ regionalismos detectados.' },
     { id: 'optimist', name: 'Astral Bueno', done: posPercentage > 80 && totalMessages >= 5, icon: '✨', desc: 'Manteve a positividade alta.' },
+    { id: 'lexicographer', name: 'Dicionarista', done: isLexiconOpen, icon: '📖', desc: 'Abriu o Léxico para estudar.' },
+    { id: 'native_talker', name: 'Gaudério de Raça', done: regionalismCount > 300, icon: '🥩', desc: '300+ regionalismos detectados.' },
   ];
 
   const completedMissions = missions.filter(m => m.done).length;
@@ -212,8 +219,8 @@ const Dashboard = ({ user, chats, messages }) => {
         <p className="text-muted-foreground">Estatísticas da tua lida com o Botchê AI</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <Card className="hover:border-green-700/50 transition-colors bg-card-bg">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <Card className="hover:border-green-700/50 transition-colors bg-card-bg p-4">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Prosas Totais</CardTitle>
             <MessageSquare className="h-4 w-4 text-green-500" />
@@ -224,7 +231,7 @@ const Dashboard = ({ user, chats, messages }) => {
           </CardContent>
         </Card>
 
-        <Card className="hover:border-red-700/50 transition-colors bg-card-bg">
+        <Card className="hover:border-red-700/50 transition-colors bg-card-bg p-4">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Mensagens</CardTitle>
             <TrendingUp className="h-4 w-4 text-red-500" />
@@ -235,7 +242,7 @@ const Dashboard = ({ user, chats, messages }) => {
           </CardContent>
         </Card>
 
-        <Card className="hover:border-yellow-500/50 transition-colors bg-card-bg">
+        <Card className="hover:border-yellow-500/50 transition-colors bg-card-bg p-4">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Modo Favorito</CardTitle>
             <Zap className="h-4 w-4 text-yellow-500" />
@@ -246,7 +253,7 @@ const Dashboard = ({ user, chats, messages }) => {
           </CardContent>
         </Card>
 
-        <Card className="hover:border-blue-500/50 transition-colors bg-card-bg">
+        <Card className="hover:border-blue-500/50 transition-colors bg-card-bg p-4">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Status do Motor</CardTitle>
             <Server className="h-4 w-4 text-blue-500" />
@@ -282,7 +289,7 @@ const Dashboard = ({ user, chats, messages }) => {
             </Card>
           )}
 
-          <Card className="bg-card-bg border-blue-500/20 shadow-lg shadow-blue-500/5">
+          <Card className="bg-card-bg border-blue-500/20 shadow-lg shadow-blue-500/5 p-4">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Activity className="text-blue-500" size={18} /> Monitoramento da Estância
@@ -290,8 +297,8 @@ const Dashboard = ({ user, chats, messages }) => {
               <CardDescription>Observabilidade em tempo real do sistema</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-3 bg-secondary/20 rounded-lg border border-white/5">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="p-4 bg-secondary/20 rounded-lg border border-white/5">
                   <p className="text-xs text-muted-foreground uppercase font-bold mb-1">Status API</p>
                   <p className="text-lg font-bold flex items-center gap-2">
                     <span className={`w-2 h-2 rounded-full ${healthStatus.status.includes('Bueno') ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]' : 'bg-red-500'}`}></span>
@@ -335,7 +342,7 @@ const Dashboard = ({ user, chats, messages }) => {
                     <span>Visitante</span>
                     <span>Lenda</span>
                   </div>
-                  <Progress value={Math.min((regionalismCount / 200) * 100, 100)} className="h-1.5 bg-yellow-500/10" />
+                  <Progress value={Math.min((regionalismCount / 300) * 100, 100)} className="h-1.5 bg-yellow-500/10" />
                 </div>
               </CardContent>
             </Card>
@@ -356,7 +363,7 @@ const Dashboard = ({ user, chats, messages }) => {
             </Card>
           </div>
 
-          <Card className="bg-card-bg">
+          <Card className="bg-card-bg p-4">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Regionalismos Detectados</CardTitle>
@@ -365,9 +372,9 @@ const Dashboard = ({ user, chats, messages }) => {
               <Trophy className="text-yellow-500" size={20} />
             </CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3">
                 {topRegionalisms.length > 0 ? topRegionalisms.map(([term, count]) => (
-                  <div key={term} className="flex items-center gap-2 bg-secondary/30 px-3 py-1.5 rounded-full border border-white/5 hover:bg-secondary/50 transition-colors">
+                  <div key={term} className="flex items-center gap-2 bg-secondary/30 px-4 py-2 rounded-full border border-white/5 hover:bg-secondary/50 transition-colors">
                     <span className="font-bold text-yellow-500 uppercase tracking-tighter text-xs">{term}</span>
                     <span className="text-[10px] text-muted-foreground">{count}x</span>
                   </div>
@@ -378,7 +385,7 @@ const Dashboard = ({ user, chats, messages }) => {
             </CardContent>
           </Card>
 
-          <Card className="bg-card-bg">
+          <Card className="bg-card-bg p-4">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Histórico de Prosas</CardTitle>
@@ -387,7 +394,7 @@ const Dashboard = ({ user, chats, messages }) => {
               <History className="text-muted-foreground" size={20} />
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {chats.slice(0, 5).map(chat => (
                   <div key={chat.id} className="flex items-center justify-between group p-2 hover:bg-white/5 rounded-lg transition-colors border-b border-white/5 last:border-0">
                     <div className="flex items-center gap-3">
@@ -432,7 +439,7 @@ const Dashboard = ({ user, chats, messages }) => {
             </CardContent>
           </Card>
 
-          <Card className="bg-card-bg border-yellow-500/10">
+          <Card className="bg-card-bg border-yellow-500/10 p-4">
             <CardHeader>
               <div className="flex justify-between items-center">
                 <div>
@@ -446,24 +453,24 @@ const Dashboard = ({ user, chats, messages }) => {
               <Progress value={missionsProgress} className="h-1.5 mt-2 bg-yellow-500/10 shadow-[0_0_5px_rgba(234,179,8,0.1)]" />
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {missions.map((mission, idx) => (
                   <div key={idx} className="flex items-center justify-between group">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-lg border transition-all ${mission.done ? 'bg-yellow-500/10 border-yellow-500/50 grayscale-0' : 'bg-secondary/20 border-white/5 grayscale opacity-40'}`}>
+                    <div className="flex items-center gap-4">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg border transition-all ${mission.done ? 'bg-yellow-500/10 border-yellow-500/50 grayscale-0' : 'bg-secondary/20 border-white/5 grayscale opacity-40'}`}>
                         {mission.icon}
                       </div>
                       <div>
-                        <p className={`text-xs font-bold ${mission.done ? 'text-foreground' : 'text-muted-foreground'}`}>
+                        <p className={`text-sm font-bold ${mission.done ? 'text-foreground' : 'text-muted-foreground'}`}>
                           {mission.name}
                         </p>
-                        <p className="text-[9px] text-muted-foreground uppercase tracking-wider">{mission.desc}</p>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{mission.desc}</p>
                       </div>
                     </div>
                     {mission.done ? (
-                      <Badge variant="success" className="bg-green-500/20 text-green-500 border-green-500/20 text-[9px]">OK</Badge>
+                      <Badge variant="success" className="bg-green-500/20 text-green-500 border-green-500/20 text-[10px] px-2">OK</Badge>
                     ) : (
-                      <Badge variant="outline" className="opacity-30 text-[9px]">Pendente</Badge>
+                      <Badge variant="outline" className="opacity-30 text-[10px] px-2">Pendente</Badge>
                     )}
                   </div>
                 ))}

@@ -3,14 +3,27 @@
   max-width: 1200px;
   margin: 0 auto;
   animation: fadeIn 0.5s ease-out;
+  overflow-y: auto;
+  height: 100%;
+}
+
+/* Scrollbar styling for dashboard */
+.dashboard-container::-webkit-scrollbar {
+  width: 6px;
+}
+.dashboard-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
 }
 
 .dashboard-header {
   margin-bottom: 2rem;
+  padding: 0 0.5rem;
 }
 
 .grid {
   display: grid;
+  padding: 0.5rem;
 }
 
 .gap-4 {

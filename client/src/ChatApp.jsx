@@ -454,7 +454,7 @@ function ChatApp() {
         </header>
 
         {showDashboard ? (
-          <Dashboard user={user} chats={chats} messages={messages} />
+          <Dashboard user={user} chats={chats} messages={messages} isLexiconOpen={isLexiconOpen} />
         ) : (
           <>
             <div className="messages-container">
