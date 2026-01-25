@@ -449,24 +449,23 @@ app.post('/api/chat', async (req, res) => {
     // Handle Image Creation mode
     const hasImageIndicator = responseText.toUpperCase().includes('GERANDO IMAGEM:');
     
-    if (hasImageIndicator || mode === 'creator') {
+    // Only generate image if AI explicitly requested it (hasImageIndicator)
+    // Don't force images just because mode is 'creator' - fixes bug where every message generated an image
+    if (hasImageIndicator) {
       let imagePromptLine = "";
       
-      if (hasImageIndicator) {
-        const parts = responseText.split(/GERANDO IMAGEM:/i);
-        imagePromptLine = parts[1].split('\n')[0].trim();
-      } else {
-        imagePromptLine = message;
-      }
+      const parts = responseText.split(/GERANDO IMAGEM:/i);
+      imagePromptLine = parts[1].split('\n')[0].trim();
 
-      imageUrl = await generateImage(imagePromptLine);
-      
-      const regex = new RegExp(`GERANDO IMAGEM:\\s*${imagePromptLine.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
-      
-      if (hasImageIndicator) {
+      // Only generate if prompt has meaningful content (more than 3 chars)
+      if (imagePromptLine.length > 3) {
+        imageUrl = await generateImage(imagePromptLine);
+        
+        const regex = new RegExp(`GERANDO IMAGEM:\\s*${imagePromptLine.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
         responseText = responseText.replace(regex, `![Gaucho Art](${imageUrl})`);
       } else {
-        responseText += `\n\n![Gaucho Art](${imageUrl})`;
+        // Remove invalid GERANDO IMAGEM marker if prompt is too short
+        responseText = responseText.replace(/GERANDO IMAGEM:.*$/i, '').trim();
       }
     }
 
