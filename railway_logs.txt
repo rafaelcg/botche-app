@@ -257,3 +257,20 @@
 - Added a skeleton loader for smoother initial hydration.
 - Integrated the new weather design into App.css with improved contrast and layout.
 
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 25, 2026 - DeepSeek R1) ---
+- Added DeepSeek R1 (Reasoner) to the model selector.
+- Updated DeepSeek V3 description to highlight its speed and versatility.
+- Updated TASKS.md with new production goals (Monitoring, Auth, Performance).
+- System remains 400-error free after the context optimization pass.
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 25, 2026 - Dashboard Expansion) ---
+- Expanded "Dica do Galpão" (Dashboard Tips) with a new entry for Chimarrão mode.
+- Improved tip randomization and display logic in Dashboard.jsx.
+- Verified dashboard stats consistency across guest and authenticated sessions.
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 25, 2026 - Regionalism Level) ---
+- Upgraded the Regionalism Tracking system in the Dashboard.
+- Added a new "Gaudério Level" ranking system (from "Visitante" to "Patrão do Galpão").
+- Expanded the regionalism dictionary to 45+ terms including "ala-pucha", "quebra-costela", and "bagualismo".
+- Optimized the regionalism display to show the top 15 terms with improved visual hierarchy.

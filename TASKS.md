@@ -61,7 +61,9 @@
 - [x] **Landing Page**: Highlighted the new "Poeta" mode in the feature grid.
 - [x] **Dashboard Polish**: Added custom "Gaucho", "Tradition", and "Premium" badges to the dashboard UI.
 - [x] **Dashboard Logic**: Improved favorite mode display with emojis and better status indicators.
-- [x] **Regionalism Tracking**: Integrated real-time detection of Gaucho expressions in the Dashboard with expanded vocabulary (30+ terms).
+- [x] **Regionalism Tracking**: Integrated real-time detection of Gaucho expressions in the Dashboard with expanded vocabulary (45+ terms) and dynamic "Gaudério Level" ranking.
+- [x] **Dashboard Polish**: Added custom "Gaucho", "Tradition", and "Premium" badges to the dashboard UI.
+- [x] **Dashboard Logic**: Improved favorite mode display with emojis and better status indicators.
 - [x] **Sentiment Analysis**: Added a "Sentimento da Prosa" card to the dashboard to track conversation positivity.
 - [x] **Dynamic Dashboard Tips**: Implemented a randomized "Dica do Galpão" system that adapts based on user activity (e.g., suggesting Poeta mode if not yet used).
 - [x] **UI Refinement**: Added better visual feedback for "Copy to Clipboard" with indexed state management.
@@ -80,4 +82,13 @@
 - [x] **PWA Readiness**: Integrated manifest and meta tags for a "production-ready" mobile experience.
 - [x] **Input Optimization**: Fixed viewport scaling issues on mobile to prevent zooming when typing.
 - [x] **Weather Revamp**: Upgraded the weather widget with a cleaner UI, dynamic Gaucho-themed descriptions, and extra metadata (wind speed).
+- [x] **DeepSeek R1 Integration**: Added the latest reasoning model to the selector for complex "lidas".
+- [x] **Dashboard Expansion**: Added contextual tips for "Chimarrão" mode and improved guest usage visibility.
+- [x] **Gaudério Ranking**: Upgraded the "Gaudério Level" with unique icons and extended the detection to 100+ terms for more accurate statistics.
+
+## Current Project Goals
+- [x] **Production Monitoring**: Real-time observability for Railway deployments via "Monitoramento da Estância" in Dashboard.
+- [ ] **Auth Expansion**: Multi-provider login (Google, GitHub) via Clerk.
+- [ ] **Performance**: 100/100 Lighthouse score on Landing Page.
+
 

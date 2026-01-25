@@ -20,3 +20,4 @@
 ### Notes
 - OpenRouter 400 errors are resolved by strict role-sequence and history pruning.
 - Dashboard is the current focus of "Production Polish".
+- **2026-01-25 08:35 UTC**: Upgraded Dashboard (Galpão de Controle) with a new "Gaudério Level" ranking system. This ranks users based on the density of regionalisms detected in their conversations, adding a gamified progression from "Visitante" to "Patrão do Galpão". Also expanded the detection dictionary to 45+ terms to capture the full breadth of the Gaucho lexicon.

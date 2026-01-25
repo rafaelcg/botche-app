@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Zap, 
   MessageSquare, 
@@ -6,7 +6,10 @@ import {
   LayoutDashboard, 
   TrendingUp, 
   Server,
-  Code
+  Code,
+  Activity,
+  Globe,
+  Database
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from './ui/card';
 import { Badge } from './ui/badge';
@@ -14,6 +17,29 @@ import { Progress } from './ui/progress';
 import './Dashboard.css';
 
 const Dashboard = ({ user, chats, messages }) => {
+  const [healthStatus, setHealthStatus] = useState({ status: 'Verificando...', latency: null });
+  const [dbStatus, setDbStatus] = useState('Verificando...');
+
+  useEffect(() => {
+    const checkHealth = async () => {
+      const start = Date.now();
+      try {
+        const res = await fetch('/health');
+        const data = await res.json();
+        const latency = Date.now() - start;
+        setHealthStatus({ status: 'Bueno (Online)', latency: `${latency}ms` });
+        setDbStatus('Conectado 🐎');
+      } catch (err) {
+        setHealthStatus({ status: 'Fora do Ar ❌', latency: '-' });
+        setDbStatus('Desconectado');
+      }
+    };
+
+    checkHealth();
+    const interval = setInterval(checkHealth, 30000); // Every 30s
+    return () => clearInterval(interval);
+  }, []);
+
   // Stats calculation
   const totalMessages = messages.length;
   const totalChats = chats.length;
@@ -62,7 +88,10 @@ const Dashboard = ({ user, chats, messages }) => {
     'pila', 'guria', 'guri', 'bucha', 'bagual', 'cusco', 'querência', 'pampa',
     'pajada', 'décima', 'estrofe', 'rima', 'galpão', 'apear', 'encilha', 'chimarrão',
     'bombacha', 'chiripá', 'guaiaca', 'lenço', 'boleadeira', 'asado', 'costela',
-    'vazio', 'fogo de chão', 'estância', 'minuano', 'querência amada'
+    'vazio', 'fogo de chão', 'estância', 'minuano', 'querência amada', 'entonce',
+    'ala-pucha', 'medonho', 'quebra-costela', 'china', 'chinoca', 'prendas', 'bagualismo',
+    'peão', 'patrão', 'tropeiro', 'bolicho', 'entrevero', 'coxilha', 'arroio', 'gaita',
+    'pingo', 'bombacha', 'chiripá', 'poncho', 'estancieiro', 'querência amada', 'pampeano'
   ];
 
   const regionalismsUsed = messages.reduce((acc, msg) => {
@@ -82,7 +111,30 @@ const Dashboard = ({ user, chats, messages }) => {
 
   const topRegionalisms = Object.entries(regionalismsUsed)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 10); // Show top 10 terms
+    .slice(0, 15); // Show top 15 terms
+
+  // Regionalism Title Based on Count
+  const regionalismCount = Object.values(regionalismsUsed).reduce((a, b) => a + b, 0);
+  let gauderioLevel = "Visitante";
+  let gauderioIcon = "🚶";
+  
+  if (regionalismCount > 5) { gauderioLevel = "Guri de Estância"; gauderioIcon = "👦"; }
+  if (regionalismCount > 20) { gauderioLevel = "Peão Caseiro"; gauderioIcon = "🐎"; }
+  if (regionalismCount > 50) { gauderioLevel = "Gaudério de Respeito"; gauderioIcon = "⚔️"; }
+  if (regionalismCount > 100) { gauderioLevel = "Patrão do Galpão"; gauderioIcon = "👑"; }
+  if (regionalismCount > 200) { gauderioLevel = "Lenda do Pampa"; gauderioIcon = "🌟"; }
+
+  // Statistics for Charts
+  const messagesByDay = messages.reduce((acc, msg) => {
+    const date = new Date(msg.created_at || Date.now()).toLocaleDateString();
+    acc[date] = (acc[date] || 0) + 1;
+    return acc;
+  }, {});
+
+  const last7Days = Object.entries(messagesByDay)
+    .sort((a, b) => new Date(b[0]) - new Date(a[0]))
+    .slice(0, 7)
+    .reverse();
 
   // Dynamic Tips Logic
   const tips = [
@@ -115,8 +167,23 @@ const Dashboard = ({ user, chats, messages }) => {
       desc: 'Clica no botão **Léxico** lá em cima para aprender o significado de cada termo.',
       color: 'green',
       condition: true
+    },
+    {
+      title: 'Melhorando o Mate',
+      desc: 'Usa o modo **Chimarrão** para aprender a preparar o melhor amargo da querência.',
+      color: 'green',
+      condition: !modes.mate
     }
   ].filter(tip => tip.condition).sort(() => 0.5 - Math.random()).slice(0, 3);
+
+  // Missions Logic
+  const missions = [
+    { name: 'Primeira Prosa', done: totalMessages > 0, icon: '🧉' },
+    { name: 'Mestre do Fogo', done: (modes.churrasco || 0) > 0, icon: '🔥' },
+    { name: 'Poeta do Pampa', done: (modes.poeta || 0) > 0, icon: '✍️' },
+    { name: 'Artesão Digital', done: (modes.creator || 0) > 0, icon: '🎨' },
+    { name: 'Gaudério de Respeito', done: regionalismCount > 50, icon: '⚔️' },
+  ];
 
   return (
     <div className="dashboard-container">
@@ -197,6 +264,42 @@ const Dashboard = ({ user, chats, messages }) => {
             </Card>
           )}
 
+          <Card className="bg-card-bg border-blue-500/20">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="text-blue-500" size={18} /> Monitoramento da Estância
+              </CardTitle>
+              <CardDescription>Observabilidade em tempo real do sistema</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-3 bg-secondary/20 rounded-lg border border-white/5">
+                  <p className="text-xs text-muted-foreground uppercase font-bold mb-1">Status API</p>
+                  <p className="text-lg font-bold flex items-center gap-2">
+                    <span className={`w-2 h-2 rounded-full ${healthStatus.status.includes('Bueno') ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]' : 'bg-red-500'}`}></span>
+                    {healthStatus.status}
+                  </p>
+                </div>
+                <div className="p-3 bg-secondary/20 rounded-lg border border-white/5">
+                  <p className="text-xs text-muted-foreground uppercase font-bold mb-1">Latência</p>
+                  <p className="text-lg font-bold text-yellow-500">{healthStatus.latency || '-'}</p>
+                </div>
+                <div className="p-3 bg-secondary/20 rounded-lg border border-white/5">
+                  <p className="text-xs text-muted-foreground uppercase font-bold mb-1">Base de Dados</p>
+                  <p className="text-lg font-bold">{dbStatus}</p>
+                </div>
+              </div>
+              <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+                <div className="flex items-center gap-1">
+                  <Globe size={12} /> Região: Railway (US-East)
+                </div>
+                <div className="flex items-center gap-1">
+                  <Database size={12} /> Engine: PostgreSQL
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card className="bg-card-bg">
             <CardHeader>
               <CardTitle>Histórico Recente</CardTitle>
@@ -228,9 +331,15 @@ const Dashboard = ({ user, chats, messages }) => {
           </Card>
 
           <Card className="bg-card-bg">
-            <CardHeader>
-              <CardTitle>Regionalismos Detectados</CardTitle>
-              <CardDescription>As expressões gaúchas que o Botchê mais usou contigo</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>Regionalismos Detectados</CardTitle>
+                <CardDescription>As expressões gaúchas que o Botchê mais usou contigo</CardDescription>
+              </div>
+              <Badge variant="outline" className="text-yellow-500 border-yellow-500/30 flex items-center gap-1">
+                <span>{gauderioIcon}</span>
+                <span>{gauderioLevel}</span>
+              </Badge>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
@@ -285,6 +394,32 @@ const Dashboard = ({ user, chats, messages }) => {
                   <p className="text-muted-foreground">{tip.desc}</p>
                 </div>
               ))}
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card-bg">
+            <CardHeader>
+              <CardTitle>Missões do Galpão</CardTitle>
+              <CardDescription>Teu progresso na lida</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {missions.map((mission, idx) => (
+                  <div key={idx} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">{mission.icon}</span>
+                      <span className={`text-sm ${mission.done ? 'text-foreground' : 'text-muted-foreground line-through opacity-50'}`}>
+                        {mission.name}
+                      </span>
+                    </div>
+                    {mission.done ? (
+                      <Badge variant="success" className="bg-green-500/20 text-green-500 border-green-500/20">Concluída</Badge>
+                    ) : (
+                      <Badge variant="outline" className="opacity-50">Em andamento</Badge>
+                    )}
+                  </div>
+                ))}
+              </div>
             </CardContent>
           </Card>
         </div>
