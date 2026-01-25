@@ -95,5 +95,7 @@
 
 ## Current Project Goals
 - [x] **Production Monitoring**: Real-time observability for Railway deployments via "Monitoramento da Estância" in Dashboard.
+- [x] **Dashboard UI Refinement**: Fixed scrolling issues and improved card padding/spacing for better readability.
+- [x] **Deployment Stability**: Fixed Node.js version mismatch (Vite 7 requirement) and missing Radix dependencies.
 - [ ] **Auth Expansion**: Multi-provider login (Google, GitHub) via Clerk.
 - [ ] **Performance**: 100/100 Lighthouse score on Landing Page.
