@@ -470,6 +470,7 @@ function ChatApp() {
                   </div>
                 </div>
               )}
+              {messages.map((msg, i) => (
                 <div key={i} className={`message ${msg.role} ${msg.imageUrl ? 'has-image' : ''}`}>
                   <div className="message-content">
                     {msg.role === 'assistant' ? (
@@ -513,6 +514,7 @@ function ChatApp() {
                     )}
                   </div>
                 </div>
+              ))}
               {loading && (
                 <div className="message assistant loading-dots">
                   <span>.</span><span>.</span><span>.</span>

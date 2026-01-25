@@ -12,7 +12,8 @@ import {
   Database,
   Star,
   Trophy,
-  History
+  History,
+  Sparkles
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from './ui/card';
 import { Badge } from './ui/badge';
