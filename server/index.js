@@ -204,6 +204,8 @@ app.post('/api/chat', async (req, res) => {
     systemPrompt += ` You are currently focused on Chimarrão. Your responses should be warm like a good mate and include tips on preparation.`;
   } else if (mode === 'politicagem') {
     systemPrompt += ` You are currently focused on Politicagem (Gaúcho politics/history). Discuss the Farroupilha values, pride, and the strength of the people.`;
+  } else if (mode === 'poeta') {
+    systemPrompt += ` You are currently in Poeta mode. You must respond in the form of a 'Décima' or 'Pajada' (traditional gaucho poetry). Use rhymes and a lyrical tone, celebrating the land and life in the pampa.`;
   }
 
   try {
@@ -240,7 +242,14 @@ app.post('/api/chat', async (req, res) => {
 
     // Select last N messages for history to stay within context limits
     const maxHistory = 10;
-    const recentHistory = history.slice(-maxHistory);
+    let historyToUse = history.slice(-maxHistory);
+    
+    // Ensure the history slice starts with a 'user' message to maintain sequence integrity
+    while (historyToUse.length > 0 && historyToUse[0].role !== 'user') {
+      historyToUse.shift();
+    }
+
+    const recentHistory = historyToUse;
 
     // Construct messages array for provider
     const messages = [
@@ -316,8 +325,11 @@ app.post('/api/chat', async (req, res) => {
     }
     
     // Ensure the last message is always 'user'
-    if (alternatingMessages[alternatingMessages.length - 1].role !== 'user') {
+    if (alternatingMessages.length > 1 && alternatingMessages[alternatingMessages.length - 1].role !== 'user') {
       console.log("Last message was not user, appending current message to fix.");
+      alternatingMessages.push({ role: 'user', content: message });
+    } else if (alternatingMessages.length === 1) {
+      // Only system prompt was added, add the current message
       alternatingMessages.push({ role: 'user', content: message });
     }
 
@@ -327,11 +339,11 @@ app.post('/api/chat', async (req, res) => {
     console.log(`Sending prosa to ${requestedModel || "default"} with ${finalMessages.length} messages.`);
 
     if (process.env.OPENROUTER_API_KEY) {
-      const selectedModel = requestedModel || process.env.OPENROUTER_MODEL || "deepseek/deepseek-chat";
+      const selectedModel = requestedModel || process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-lite-001";
       const fallbackModels = [
-        "deepseek/deepseek-chat",
+        "google/gemini-2.0-flash-lite-001",
         "google/gemini-2.0-flash-001",
-        "google/gemini-2.0-flash-lite-001"
+        "deepseek/deepseek-chat"
       ];
 
       console.log(`Using OpenRouter (${selectedModel}) for Botchê...`);

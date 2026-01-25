@@ -89,6 +89,14 @@ function LandingPage() {
               <h3>Gaucho Creator</h3>
               <p>Gere artes incríveis das nossas tradições apenas pedindo no chat. Inteligência visual gaudéria.</p>
             </div>
+            
+            <div className="feature-card">
+              <div className="icon-wrapper poeta">
+                <MessageSquare className="f-icon" style={{ color: '#a78bfa' }} />
+              </div>
+              <h3>Pajada & Poesia</h3>
+              <p>O Botchê agora é poeta! Peça versos, rimas e pajadas sobre a vida campeira e a querência.</p>
+            </div>
           </div>
         </section>
 

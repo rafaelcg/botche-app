@@ -2,13 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Send, MessageSquare, Trash2, Volume2, VolumeX, Menu, X, 
   Palette, Plus, Clock, Download, Image as ImageIcon, 
-  Sparkles, Zap, Cpu, BookOpen, LogOut, User as UserIcon 
+  Sparkles, Zap, Cpu, BookOpen, LogOut, User as UserIcon,
+  LayoutDashboard
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 import SpeechToText from './SpeechToText';
 import Lexicon from './Lexicon';
 import Weather from './Weather';
+import Dashboard from './components/Dashboard';
 import { 
   SignedIn, SignedOut, SignInButton, UserButton, 
   useUser, useAuth, SignOutButton 
@@ -30,6 +32,7 @@ function ChatApp() {
   const [loading, setLoading] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showDashboard, setShowDashboard] = useState(false);
   const [chatId, setChatId] = useState(localStorage.getItem('botche_chat_id') || 'default');
   
   // Resolve User ID: Clerk if signed in, otherwise localStorage guest ID
@@ -67,7 +70,7 @@ function ChatApp() {
     }
   }, [clerkUserId, isAuthLoaded]);
 
-  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'deepseek/deepseek-chat');
+  const [selectedModel, setSelectedModel] = useState(localStorage.getItem('botche_model') || 'google/gemini-2.0-flash-lite-001');
   const [chats, setChats] = useState([]);
   const [notes, setNotes] = useState(JSON.parse(localStorage.getItem('botche_notes') || '[]'));
   const [newNote, setNewNote] = useState('');
@@ -94,9 +97,9 @@ function ChatApp() {
   };
 
   const models = [
+    { id: 'google/gemini-2.0-flash-lite-001', name: 'Gemini 2.0 Lite', desc: 'Rápido e gratuito', icon: <Sparkles size={14} /> },
     { id: 'google/gemini-2.0-pro-exp-02-05:free', name: 'Gemini 2.0 Pro', desc: 'Superior e detalhado', icon: <Cpu size={14} /> },
-    { id: 'google/gemini-2.0-flash-001', name: 'Gemini 2.0 Flash', desc: 'Rápido e inteligente', icon: <Zap size={14} /> },
-    { id: 'google/gemini-2.0-flash-lite-001', name: 'Gemini 2.0 Lite', desc: 'Leve e eficiente', icon: <Sparkles size={14} /> },
+    { id: 'google/gemini-2.0-flash-001', name: 'Gemini 2.0 Flash', desc: 'Inteligência balanceada', icon: <Zap size={14} /> },
     { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3', desc: 'Raciocínio avançado', icon: <Sparkles size={14} /> },
     { id: 'mistralai/mistral-7b-instruct', name: 'Mistral 7B', desc: 'Equilibrado', icon: <MessageSquare size={14} /> },
   ];
@@ -107,6 +110,7 @@ function ChatApp() {
     { id: 'mate', name: 'Chimarrão', icon: '🍃', color: '#4ade80' },
     { id: 'politicagem', name: 'Politicagem', icon: '📜', color: 'var(--rs-yellow)' },
     { id: 'creator', name: 'Artesão', icon: '🎨', color: '#fb923c' },
+    { id: 'poeta', name: 'Poeta', icon: '✍️', color: '#a78bfa' },
   ];
 
   const handleModelSelect = (modelId) => {
@@ -219,12 +223,14 @@ function ChatApp() {
     localStorage.setItem('botche_chat_id', newId);
     setMessages([]);
     setSidebarOpen(false);
+    setShowDashboard(false);
   };
 
   const switchChat = (id) => {
     setChatId(id);
     localStorage.setItem('botche_chat_id', id);
     setSidebarOpen(false);
+    setShowDashboard(false);
   };
 
   const clearHistory = async () => {
@@ -305,6 +311,14 @@ function ChatApp() {
         
         <button className="new-chat-btn" onClick={startNewChat}>
           <Plus size={18} /> Nova Prosa
+        </button>
+
+        <button 
+          className={`mode-btn ${showDashboard ? 'active' : ''}`}
+          onClick={() => { setShowDashboard(true); setSidebarOpen(false); }}
+          style={{ width: '100%', marginTop: '10px', background: 'rgba(255,255,255,0.05)' }}
+        >
+          <LayoutDashboard size={18} /> Galpão de Controle
         </button>
 
         <nav style={{ flex: 1, marginTop: '20px', overflowY: 'auto' }}>
@@ -400,7 +414,7 @@ function ChatApp() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div className="status-dot"></div>
               <span className="header-title">
-                {chatId === 'default' ? 'Papo de Galpão' : (chats.find(c => c.id === chatId)?.title || 'Prosa Gaudéria')}
+                {showDashboard ? 'Galpão de Controle' : (chatId === 'default' ? 'Papo de Galpão' : (chats.find(c => c.id === chatId)?.title || 'Prosa Gaudéria'))}
               </span>
             </div>
           </div>
@@ -413,97 +427,103 @@ function ChatApp() {
           </div>
         </header>
 
-        <div className="messages-container">
-          {messages.length === 0 && (
-            <div className="welcome-screen">
-              <div className="welcome-icon">🧉</div>
-              <h2>Bah, que silêncio, vivente!</h2>
-              <p>Puxe uma cadeira e vamos prosear sobre o Rio Grande.</p>
-              <div className="suggestion-chips">
-                <button onClick={() => setInput("Cria uma foto de um pôr do sol no pampa")}>Pôr do Sol no Pampa 🌅</button>
-                <button onClick={() => setInput("Como fazer o melhor chimarrão?")}>Dica de Mate 🧉</button>
-                <button onClick={() => setInput("Me conta uma história gaúcha")}>Conto Campeiro 📖</button>
-              </div>
-            </div>
-          )}
-          {messages.map((msg, i) => (
-            <div key={i} className={`message ${msg.role} ${msg.imageUrl ? 'has-image' : ''}`}>
-              <div className="message-content">
-                {msg.role === 'assistant' ? (
-                  <ReactMarkdown 
-                    components={{
-                      img: ({node, ...props}) => {
-                        return (
-                          <div className="image-wrapper">
-                            <div className="image-skeleton">Carregando obra de arte...</div>
-                            <img {...props} alt="Botchê Art" loading="lazy" onLoad={(e) => e.target.previousSibling.style.display = 'none'} />
-                            <button className="download-btn" onClick={() => downloadImage(props.src)}>
-                              <Download size={16} />
-                            </button>
-                          </div>
-                        );
-                      }
-                    }}
-                  >
-                    {msg.content}
-                  </ReactMarkdown>
-                ) : (
-                  msg.content
-                )}
-              </div>
-            </div>
-          ))}
-          {loading && (
-            <div className="message assistant loading-dots">
-              <span>.</span><span>.</span><span>.</span>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        <form className="input-area" onSubmit={handleSend}>
-          {showModeSelector && (
-            <div className="specialty-selector">
-              {specialtyModes.map(m => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={`specialty-pill ${mode === m.id ? 'active' : ''}`}
-                  onClick={() => { setMode(m.id); setShowModeSelector(false); }}
-                  style={{ '--accent-color': m.color }}
-                >
-                  <span className="pill-icon">{m.icon}</span>
-                  <span className="pill-name">{m.name}</span>
-                </button>
+        {showDashboard ? (
+          <Dashboard user={user} chats={chats} messages={messages} />
+        ) : (
+          <>
+            <div className="messages-container">
+              {messages.length === 0 && (
+                <div className="welcome-screen">
+                  <div className="welcome-icon">🧉</div>
+                  <h2>Bah, que silêncio, vivente!</h2>
+                  <p>Puxe uma cadeira e vamos prosear sobre o Rio Grande.</p>
+                  <div className="suggestion-chips">
+                    <button onClick={() => setInput("Cria uma foto de um pôr do sol no pampa")}>Pôr do Sol no Pampa 🌅</button>
+                    <button onClick={() => setInput("Como fazer o melhor chimarrão?")}>Dica de Mate 🧉</button>
+                    <button onClick={() => setInput("Me conta uma história gaúcha")}>Conto Campeiro 📖</button>
+                  </div>
+                </div>
+              )}
+              {messages.map((msg, i) => (
+                <div key={i} className={`message ${msg.role} ${msg.imageUrl ? 'has-image' : ''}`}>
+                  <div className="message-content">
+                    {msg.role === 'assistant' ? (
+                      <ReactMarkdown 
+                        components={{
+                          img: ({node, ...props}) => {
+                            return (
+                              <div className="image-wrapper">
+                                <div className="image-skeleton">Carregando obra de arte...</div>
+                                <img {...props} alt="Botchê Art" loading="lazy" onLoad={(e) => e.target.previousSibling.style.display = 'none'} />
+                                <button className="download-btn" onClick={() => downloadImage(props.src)}>
+                                  <Download size={16} />
+                                </button>
+                              </div>
+                            );
+                          }
+                        }}
+                      >
+                        {msg.content}
+                      </ReactMarkdown>
+                    ) : (
+                      msg.content
+                    )}
+                  </div>
+                </div>
               ))}
+              {loading && (
+                <div className="message assistant loading-dots">
+                  <span>.</span><span>.</span><span>.</span>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
             </div>
-          )}
-          <div className="input-wrapper">
-            <button 
-              type="button"
-              className={`mode-toggle-btn ${mode !== 'standard' ? 'active' : ''}`}
-              onClick={() => setShowModeSelector(!showModeSelector)}
-              title="Mudar Modo de Resposta"
-              style={{ background: specialtyModes.find(m => m.id === mode)?.color + '22', border: '1px solid ' + specialtyModes.find(m => m.id === mode)?.color + '44' }}
-            >
-              {specialtyModes.find(m => m.id === mode)?.icon}
-            </button>
-            <SpeechToText 
-              onTranscript={(text) => setInput(prev => prev ? `${prev} ${text}` : text)} 
-              disabled={loading} 
-            />
-            <input 
-              type="text" 
-              placeholder={mode === 'creator' ? "Descreve a arte que tu quer..." : "Fala aí, tchê..."} 
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              disabled={loading}
-            />
-            <button type="submit" className="send-btn" disabled={loading || !input.trim()}>
-              <Send size={20} />
-            </button>
-          </div>
-        </form>
+
+            <form className="input-area" onSubmit={handleSend}>
+              {showModeSelector && (
+                <div className="specialty-selector">
+                  {specialtyModes.map(m => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`specialty-pill ${mode === m.id ? 'active' : ''}`}
+                      onClick={() => { setMode(m.id); setShowModeSelector(false); }}
+                      style={{ '--accent-color': m.color }}
+                    >
+                      <span className="pill-icon">{m.icon}</span>
+                      <span className="pill-name">{m.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="input-wrapper">
+                <button 
+                  type="button"
+                  className={`mode-toggle-btn ${mode !== 'standard' ? 'active' : ''}`}
+                  onClick={() => setShowModeSelector(!showModeSelector)}
+                  title="Mudar Modo de Resposta"
+                  style={{ background: specialtyModes.find(m => m.id === mode)?.color + '22', border: '1px solid ' + specialtyModes.find(m => m.id === mode)?.color + '44' }}
+                >
+                  {specialtyModes.find(m => m.id === mode)?.icon}
+                </button>
+                <SpeechToText 
+                  onTranscript={(text) => setInput(prev => prev ? `${prev} ${text}` : text)} 
+                  disabled={loading} 
+                />
+                <input 
+                  type="text" 
+                  placeholder={mode === 'creator' ? "Descreve a arte que tu quer..." : "Fala aí, tchê..."} 
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  disabled={loading}
+                />
+                <button type="submit" className="send-btn" disabled={loading || !input.trim()}>
+                  <Send size={20} />
+                </button>
+              </div>
+            </form>
+          </>
+        )}
       </main>
       <Lexicon isOpen={isLexiconOpen} onClose={() => setIsLexiconOpen(false)} />
 

@@ -208,4 +208,20 @@
 - Explicitly set Gemini 2.0 Flash Lite as the primary default for reliability.
 - Implemented a rigorous role-alternation pass in the server payload constructor to prevent "Bad Request" errors on strict models (OpenRouter/DeepSeek).
 - Added Gemini 2.0 Flash Lite to the UI model selector for better user choice on high-traffic days.
+- Fixed edge case in role alternation logic where system-only payload would fail.
+- Optimized model rotation order to prioritize the most reliable free model (Gemini 2.0 Lite).
+- Updated landing page and UI to reflect current reliable model hierarchy.
 
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 25, 2026) ---
+- Created a new Dashboard system to visualize user interaction stats.
+- Added Control Panel components: Card, Badge, and Progress with custom styling.
+- Integrated Dashboard into ChatApp.jsx with a sidebar toggle.
+- Added usage tracking for guest limits directly in the Dashboard.
+- Polished sidebar buttons and added a new "Galpão de Controle" entry point.
+- Updated TASKS.md to reflect the new production-ready features.
+
+--- RALPH SPRINT IMPROVEMENTS (Jan 25, 2026 - Late Night) ---
+- Added "Poeta" Specialty Mode for rhymed lyrical responses (Pajadas/Décimas).
+- Expanded system prompt logic to handle lyrical Gaucho poetry generation.
+- Updated UI selector to include the Poeta mode with custom aesthetic.
