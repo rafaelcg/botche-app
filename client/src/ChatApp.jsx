@@ -248,6 +248,7 @@ function ChatApp() {
     setChatId(newId);
     localStorage.setItem('botche_chat_id', newId);
     setMessages([]);
+    setMode('standard');  // Reset mode to standard to prevent image generation bug
     setSidebarOpen(false);
     setShowDashboard(false);
   };
