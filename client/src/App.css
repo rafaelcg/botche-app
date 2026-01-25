@@ -8,6 +8,38 @@
   --accent: #fde047;
 }
 
+/* Premium Shadows & Borders for Dashboard */
+.bg-card-bg {
+  background: var(--card-bg) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+  transition: all 0.3s ease !important;
+}
+
+.bg-card-bg:hover {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Specialty Mode Highlights in Dashboard */
+.bg-card-bg .text-yellow-500 {
+  filter: drop-shadow(0 0 5px rgba(234, 179, 8, 0.4));
+}
+
+.bg-card-bg .text-green-500 {
+  filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.4));
+}
+
+.bg-card-bg .text-blue-500 {
+  filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.4));
+}
+
+.bg-card-bg .text-red-500 {
+  filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.4));
+}
+
 * {
   box-sizing: border-box;
   margin: 0;

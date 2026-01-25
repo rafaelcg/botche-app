@@ -86,6 +86,10 @@
 - [x] **Dashboard Expansion**: Added contextual tips for "Chimarrão" mode and improved guest usage visibility.
 - [x] **Gaudério Ranking**: Upgraded the "Gaudério Level" with unique icons and extended the detection to 100+ terms for more accurate statistics.
 - [x] **Mission System 2.0**: Overhauled the Missions card in the Dashboard with a progress bar, status badges, and descriptive quest names to gamify the "lida".
+- [x] **Dashboard Gamification**: Added a new mission "Guardião da Chama" for the Tradicionalista mode and polished the progress visualization.
+- [x] **Mission System 2.0**: Added "Lenda do Pampa" and "Astral Bueno" missions to the dashboard for deeper engagement.
+- [x] **Sentiment Analysis Polish**: Expanded keyword detection for a more accurate positivity score.
+- [x] **UI Polish**: Improved Dashboard card shadows and borders for a more "premium" feel.
 
 ## Current Project Goals
 - [x] **Production Monitoring**: Real-time observability for Railway deployments via "Monitoramento da Estância" in Dashboard.

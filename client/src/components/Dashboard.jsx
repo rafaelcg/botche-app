@@ -9,7 +9,10 @@ import {
   Code,
   Activity,
   Globe,
-  Database
+  Database,
+  Star,
+  Trophy,
+  History
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from './ui/card';
 import { Badge } from './ui/badge';
@@ -67,8 +70,8 @@ const Dashboard = ({ user, chats, messages }) => {
   const topModeDisplay = modeDisplayNames[topMode] || topMode;
 
   // Sentiment Analysis (Heuristic based on keywords)
-  const positiveWords = ['bom', 'legal', 'massa', 'tri', 'bueno', 'amo', 'gosto', 'feliz', 'ótimo', 'excelente'];
-  const negativeWords = ['ruim', 'chato', 'triste', 'mal', 'bah', 'capaz', 'bucha', 'horroroso', 'péssimo'];
+  const positiveWords = ['bom', 'legal', 'massa', 'tri', 'bueno', 'amo', 'gosto', 'feliz', 'ótimo', 'excelente', 'show', 'top'];
+  const negativeWords = ['ruim', 'chato', 'triste', 'mal', 'bah', 'capaz', 'bucha', 'horroroso', 'péssimo', 'lento', 'bug'];
   
   const sentiment = messages.reduce((acc, msg) => {
     if (msg.role === 'user') {
@@ -173,16 +176,27 @@ const Dashboard = ({ user, chats, messages }) => {
       desc: 'Usa o modo **Chimarrão** para aprender a preparar o melhor amargo da querência.',
       color: 'green',
       condition: !modes.mate
+    },
+    {
+      title: 'Politicagem Farroupilha',
+      desc: 'Debata os ideais da Revolução no modo **Politicagem**.',
+      color: 'yellow',
+      condition: !modes.politicagem
     }
-  ].filter(tip => tip.condition).sort(() => 0.5 - Math.random()).slice(0, 3);
+  ].filter(tip => tip.condition).sort(() => 0.5 - Math.random()).slice(0, 4);
 
   // Missions Logic
   const missions = [
     { id: 'first_prosa', name: 'Primeira Prosa', done: totalMessages > 0, icon: '🧉', desc: 'Iniciou a lida com o Botchê.' },
     { id: 'master_fire', name: 'Mestre do Fogo', done: (modes.churrasco || 0) > 0, icon: '🔥', desc: 'Usou o modo Assado.' },
+    { id: 'bitter_mate', name: 'Mate Amargo', done: (modes.mate || 0) > 0, icon: '🧉', desc: 'Aprendeu sobre o chimarrão.' },
     { id: 'poet', name: 'Poeta do Pampa', done: (modes.poeta || 0) > 0, icon: '✍️', desc: 'Falou com o Poeta.' },
+    { id: 'tradicion', name: 'Guardião da Chama', done: (modes.tradicionalista || 0) > 0, icon: '🐎', desc: 'Falou com o Tradicionalista.' },
     { id: 'artisan', name: 'Artesão Digital', done: (modes.creator || 0) > 0, icon: '🎨', desc: 'Gerou uma imagem.' },
+    { id: 'farrapo', name: 'Farrapo Invicto', done: (modes.politicagem || 0) > 0, icon: '📜', desc: 'Debateu no modo Politicagem.' },
     { id: 'gauderio', name: 'Gaudério de Respeito', done: regionalismCount > 50, icon: '⚔️', desc: '50+ regionalismos detectados.' },
+    { id: 'legend', name: 'Lenda do Pampa', done: regionalismCount > 200, icon: '🌟', desc: '200+ regionalismos detectados.' },
+    { id: 'optimist', name: 'Astral Bueno', done: posPercentage > 80 && totalMessages >= 5, icon: '✨', desc: 'Manteve a positividade alta.' },
   ];
 
   const completedMissions = missions.filter(m => m.done).length;
@@ -267,7 +281,7 @@ const Dashboard = ({ user, chats, messages }) => {
             </Card>
           )}
 
-          <Card className="bg-card-bg border-blue-500/20">
+          <Card className="bg-card-bg border-blue-500/20 shadow-lg shadow-blue-500/5">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Activity className="text-blue-500" size={18} /> Monitoramento da Estância
@@ -303,25 +317,88 @@ const Dashboard = ({ user, chats, messages }) => {
             </CardContent>
           </Card>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="bg-card-bg border-yellow-500/20">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <div>
+                  <CardTitle className="text-lg">Gaudério Level</CardTitle>
+                  <CardDescription>Classificação por regionalismos</CardDescription>
+                </div>
+                <div className="text-3xl">{gauderioIcon}</div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-xl font-bold text-yellow-500 mb-1">{gauderioLevel}</div>
+                <p className="text-xs text-muted-foreground mb-4">{regionalismCount} termos detectados na prosa</p>
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[10px] uppercase tracking-tighter text-muted-foreground">
+                    <span>Visitante</span>
+                    <span>Lenda</span>
+                  </div>
+                  <Progress value={Math.min((regionalismCount / 200) * 100, 100)} className="h-1.5 bg-yellow-500/10" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card-bg border-green-500/20">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <div>
+                  <CardTitle className="text-lg">Sentimento</CardTitle>
+                  <CardDescription>Astral das conversas</CardDescription>
+                </div>
+                <Star className="text-green-500" size={20} />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-green-500 mb-1">{posPercentage}%</div>
+                <p className="text-xs text-muted-foreground mb-4">Índice de positividade</p>
+                <Progress value={posPercentage} className="h-1.5 bg-red-500/20" />
+              </CardContent>
+            </Card>
+          </div>
+
           <Card className="bg-card-bg">
-            <CardHeader>
-              <CardTitle>Histórico Recente</CardTitle>
-              <CardDescription>Últimas prosas que tu andou tendo</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>Regionalismos Detectados</CardTitle>
+                <CardDescription>As expressões gaúchas que o Botchê mais usou contigo</CardDescription>
+              </div>
+              <Trophy className="text-yellow-500" size={20} />
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                {topRegionalisms.length > 0 ? topRegionalisms.map(([term, count]) => (
+                  <div key={term} className="flex items-center gap-2 bg-secondary/30 px-3 py-1.5 rounded-full border border-white/5 hover:bg-secondary/50 transition-colors">
+                    <span className="font-bold text-yellow-500 uppercase tracking-tighter text-xs">{term}</span>
+                    <span className="text-[10px] text-muted-foreground">{count}x</span>
+                  </div>
+                )) : (
+                  <p className="text-sm text-muted-foreground italic">Nenhuma expressão detectada ainda, tchê!</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card-bg">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>Histórico de Prosas</CardTitle>
+                <CardDescription>Últimas interações no galpão</CardDescription>
+              </div>
+              <History className="text-muted-foreground" size={20} />
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
                 {chats.slice(0, 5).map(chat => (
-                  <div key={chat.id} className="flex items-center justify-between border-b border-white/5 pb-2 last:border-0">
+                  <div key={chat.id} className="flex items-center justify-between group p-2 hover:bg-white/5 rounded-lg transition-colors border-b border-white/5 last:border-0">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-secondary rounded-full">
-                        <MessageSquare size={16} />
+                      <div className="p-2 bg-secondary/50 rounded-lg">
+                        <MessageSquare size={14} className="text-green-500" />
                       </div>
                       <div>
-                        <p className="font-medium">{chat.title}</p>
-                        <p className="text-xs text-muted-foreground">Chat ID: {chat.id}</p>
+                        <p className="text-sm font-medium">{chat.title}</p>
+                        <p className="text-[10px] text-muted-foreground">ID: {chat.id}</p>
                       </div>
                     </div>
-                    <Badge variant="gaucho">Gaudério</Badge>
+                    <Badge variant="outline" className="text-[10px] opacity-50">Ativa</Badge>
                   </div>
                 ))}
                 {chats.length === 0 && (
@@ -332,119 +409,80 @@ const Dashboard = ({ user, chats, messages }) => {
               </div>
             </CardContent>
           </Card>
-
-          <Card className="bg-card-bg">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Regionalismos Detectados</CardTitle>
-                <CardDescription>As expressões gaúchas que o Botchê mais usou contigo</CardDescription>
-              </div>
-              <Badge variant="outline" className="text-yellow-500 border-yellow-500/30 flex items-center gap-1">
-                <span>{gauderioIcon}</span>
-                <span>{gauderioLevel}</span>
-              </Badge>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                {topRegionalisms.length > 0 ? topRegionalisms.map(([term, count]) => (
-                  <div key={term} className="flex items-center gap-2 bg-secondary/30 px-3 py-1.5 rounded-full border border-white/5">
-                    <span className="font-bold text-yellow-500 uppercase tracking-tighter">{term}</span>
-                    <span className="text-xs text-muted-foreground">{count}x</span>
-                  </div>
-                )) : (
-                  <p className="text-sm text-muted-foreground italic">Nenhuma expressão detectada ainda, tchê!</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card-bg">
-            <CardHeader>
-              <CardTitle>Sentimento da Prosa</CardTitle>
-              <CardDescription>Análise do teu astral nas conversas</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex justify-between items-end">
-                  <div>
-                    <span className="text-3xl font-bold text-green-500">{posPercentage}%</span>
-                    <span className="ml-2 text-sm text-muted-foreground italic">Positividade</span>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Baseado em palavras-chave</p>
-                  </div>
-                </div>
-                <Progress value={posPercentage} className="h-3 bg-red-500/20" />
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Amargo (Negativo)</span>
-                  <span>Bueno (Positivo)</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
         <div className="space-y-8">
           <Card className="bg-green-900/10 border-green-700/30">
             <CardHeader>
-              <CardTitle className="text-green-500">Dica do Galpão</CardTitle>
+              <CardTitle className="text-green-500 text-lg flex items-center gap-2">
+                <Sparkles size={16} /> Dica do Galpão
+              </CardTitle>
               <CardDescription>Para uma melhor experiência</CardDescription>
             </CardHeader>
             <CardContent className="text-sm space-y-4">
               {tips.map((tip, idx) => (
-                <div key={idx} className={`p-3 bg-${tip.color}-500/5 rounded-lg border border-${tip.color}-500/20`}>
-                  <p className={`font-bold text-${tip.color}-400 mb-1`}>{tip.title}</p>
-                  <p className="text-muted-foreground">{tip.desc}</p>
+                <div key={idx} className={`p-3 bg-white/5 rounded-lg border border-white/10 hover:border-green-500/30 transition-all`}>
+                  <p className={`font-bold text-green-400 mb-1 flex items-center gap-1`}>
+                    <Zap size={10} /> {tip.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{tip.desc}</p>
                 </div>
               ))}
             </CardContent>
           </Card>
 
-          <Card className="bg-card-bg">
+          <Card className="bg-card-bg border-yellow-500/10">
             <CardHeader>
               <div className="flex justify-between items-center">
                 <div>
-                  <CardTitle>Missões do Galpão</CardTitle>
-                  <CardDescription>Teu progresso na lida</CardDescription>
+                  <CardTitle className="text-lg">Missões</CardTitle>
+                  <CardDescription>Progresso na lida</CardDescription>
                 </div>
                 <div className="text-right">
                   <span className="text-xl font-bold text-yellow-500">{completedMissions}/{missions.length}</span>
                 </div>
               </div>
-              <Progress value={missionsProgress} className="h-1.5 mt-2 bg-yellow-500/10" />
+              <Progress value={missionsProgress} className="h-1.5 mt-2 bg-yellow-500/10 shadow-[0_0_5px_rgba(234,179,8,0.1)]" />
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {missions.map((mission, idx) => (
                   <div key={idx} className="flex items-center justify-between group">
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl border transition-all ${mission.done ? 'bg-yellow-500/10 border-yellow-500/50 grayscale-0' : 'bg-secondary/20 border-white/5 grayscale opacity-40'}`}>
+                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-lg border transition-all ${mission.done ? 'bg-yellow-500/10 border-yellow-500/50 grayscale-0' : 'bg-secondary/20 border-white/5 grayscale opacity-40'}`}>
                         {mission.icon}
                       </div>
                       <div>
-                        <p className={`text-sm font-bold ${mission.done ? 'text-foreground' : 'text-muted-foreground'}`}>
+                        <p className={`text-xs font-bold ${mission.done ? 'text-foreground' : 'text-muted-foreground'}`}>
                           {mission.name}
                         </p>
-                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{mission.desc}</p>
+                        <p className="text-[9px] text-muted-foreground uppercase tracking-wider">{mission.desc}</p>
                       </div>
                     </div>
                     {mission.done ? (
-                      <Badge variant="success" className="bg-green-500/20 text-green-500 border-green-500/20">OK</Badge>
+                      <Badge variant="success" className="bg-green-500/20 text-green-500 border-green-500/20 text-[9px]">OK</Badge>
                     ) : (
-                      <Badge variant="outline" className="opacity-30">Pendente</Badge>
+                      <Badge variant="outline" className="opacity-30 text-[9px]">Pendente</Badge>
                     )}
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
+          
+          <Card className="bg-secondary/20 border-white/5">
+            <CardContent className="pt-6">
+               <div className="text-center space-y-2">
+                 <p className="text-xs text-muted-foreground italic">"O Rio Grande nos une, o Botchê nos ajuda na lida."</p>
+                 <div className="flex justify-center gap-1">
+                   <div className="w-4 h-1 bg-green-600 rounded-full"></div>
+                   <div className="w-4 h-1 bg-red-600 rounded-full"></div>
+                   <div className="w-4 h-1 bg-yellow-400 rounded-full"></div>
+                 </div>
+               </div>
+            </CardContent>
+          </Card>
         </div>
-      </div>
-      
-      <div className="mt-8 flex justify-center">
-        <p className="text-xs text-muted-foreground italic">
-          "O Rio Grande nos une, o Botchê nos ajuda na lida."
-        </p>
       </div>
     </div>
   );

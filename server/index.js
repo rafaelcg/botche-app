@@ -217,15 +217,19 @@ app.post('/api/chat', async (req, res) => {
       content: row.content || ''
     })).filter(msg => msg.content.trim() !== '');
 
+    // Get current message count for this chat for mission tracking
+    const msgCountResult = await pool.query('SELECT count(*) FROM messages WHERE chat_id = $1 AND user_id = $2', [chat_id, user_id]);
+    const chatMsgCount = parseInt(msgCountResult.rows[0].count);
+
     // Check if this is the first message for this chat to generate a title
     const chatExists = await pool.query('SELECT title FROM chats WHERE id = $1', [chat_id]);
     if (chatExists.rows.length === 0) {
       const title = await generateSummary(message);
       await pool.query('INSERT INTO chats (id, user_id, title) VALUES ($1, $2, $3)', [chat_id, user_id, title]);
     } else {
-      // Update title occasionally or if it's still the default
+      // Update title if it's the 2nd message (to refine summary) or if it's still default
       const currentChat = chatExists.rows[0];
-      if (currentChat.title === 'Nova Prosa' || currentChat.title === 'Prosa Gaudéria') {
+      if (currentChat.title === 'Nova Prosa' || currentChat.title === 'Prosa Gaudéria' || chatMsgCount === 1) {
          const newTitle = await generateSummary(message);
          await pool.query('UPDATE chats SET title = $1 WHERE id = $2', [newTitle, chat_id]);
       }
@@ -259,6 +263,10 @@ app.post('/api/chat', async (req, res) => {
     let currentInput = message;
     if (mode === 'poeta') {
       currentInput += " (Lembre-se: responda em forma de poesia gaúcha rimada, como uma décima ou pajada).";
+    } else if (mode === 'mate') {
+      currentInput += " (Lembre-se: tu és um mestre na arte do chimarrão, dê dicas sobre o amargo).";
+    } else if (mode === 'churrasco') {
+      currentInput += " (Lembre-se: tu és mestre churrasqueiro, fale de fogo e carne).";
     }
 
     // Construct messages array for provider
