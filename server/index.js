@@ -194,9 +194,8 @@ app.post('/api/chat', async (req, res) => {
   
   Be friendly, hospitable, and proud. Always use some of these expressions in every response.
   
-  IMAGE GENERATION: If the user asks for an image, a photo, a drawing, or to "create" something visual, you MUST generate a visual description.
-  To generate an image, you MUST start a line with 'GERANDO IMAGEM:' followed by a short, highly detailed English prompt (max 60 words) describing the scene. 
-  Example: 'GERANDO IMAGEM: A gaucho riding a horse during sunset in the pampa.'`;
+  IMAGE GENERATION: If the user explicitly asks for an image, photo, drawing, illustration, or says "gere uma imagem", "desenhe", "crie uma imagem", "faça um desenho", or "mostre uma imagem", you MUST generate a visual description using "GERANDO IMAGEM: [prompt in English]".
+  Only generate images when the user wants to SEE something visual. The word "criar" (create) alone does NOT trigger image generation.`;
 
   if (mode === 'churrasco') {
     systemPrompt += ` You are currently focused on Churrasco. Your responses should be seasoned with tips about meat, fire, and salt.`;
