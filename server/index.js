@@ -240,11 +240,8 @@ app.post('/api/chat', async (req, res) => {
 
     let responseText = "";
     let imageUrl = null;
-    
+
     let effectiveSystemPrompt = systemPrompt;
-    if (mode === 'creator') {
-      effectiveSystemPrompt += ` You are currently in IMAGE GENERATION mode. The user wants to see something. Describe the image and I will handle the generation. Start with 'GERANDO IMAGEM: [prompt in English]'`;
-    }
 
     // Select last N messages for history to stay within context limits
     const maxHistory = 10;
