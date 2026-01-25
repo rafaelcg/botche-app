@@ -85,6 +85,7 @@
 - [x] **DeepSeek R1 Integration**: Added the latest reasoning model to the selector for complex "lidas".
 - [x] **Dashboard Expansion**: Added contextual tips for "Chimarrão" mode and improved guest usage visibility.
 - [x] **Gaudério Ranking**: Upgraded the "Gaudério Level" with unique icons and extended the detection to 100+ terms for more accurate statistics.
+- [x] **Mission System 2.0**: Overhauled the Missions card in the Dashboard with a progress bar, status badges, and descriptive quest names to gamify the "lida".
 
 ## Current Project Goals
 - [x] **Production Monitoring**: Real-time observability for Railway deployments via "Monitoramento da Estância" in Dashboard.

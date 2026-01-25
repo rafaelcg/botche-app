@@ -178,12 +178,15 @@ const Dashboard = ({ user, chats, messages }) => {
 
   // Missions Logic
   const missions = [
-    { name: 'Primeira Prosa', done: totalMessages > 0, icon: '🧉' },
-    { name: 'Mestre do Fogo', done: (modes.churrasco || 0) > 0, icon: '🔥' },
-    { name: 'Poeta do Pampa', done: (modes.poeta || 0) > 0, icon: '✍️' },
-    { name: 'Artesão Digital', done: (modes.creator || 0) > 0, icon: '🎨' },
-    { name: 'Gaudério de Respeito', done: regionalismCount > 50, icon: '⚔️' },
+    { id: 'first_prosa', name: 'Primeira Prosa', done: totalMessages > 0, icon: '🧉', desc: 'Iniciou a lida com o Botchê.' },
+    { id: 'master_fire', name: 'Mestre do Fogo', done: (modes.churrasco || 0) > 0, icon: '🔥', desc: 'Usou o modo Assado.' },
+    { id: 'poet', name: 'Poeta do Pampa', done: (modes.poeta || 0) > 0, icon: '✍️', desc: 'Falou com o Poeta.' },
+    { id: 'artisan', name: 'Artesão Digital', done: (modes.creator || 0) > 0, icon: '🎨', desc: 'Gerou uma imagem.' },
+    { id: 'gauderio', name: 'Gaudério de Respeito', done: regionalismCount > 50, icon: '⚔️', desc: '50+ regionalismos detectados.' },
   ];
+
+  const completedMissions = missions.filter(m => m.done).length;
+  const missionsProgress = (completedMissions / missions.length) * 100;
 
   return (
     <div className="dashboard-container">
@@ -399,23 +402,36 @@ const Dashboard = ({ user, chats, messages }) => {
 
           <Card className="bg-card-bg">
             <CardHeader>
-              <CardTitle>Missões do Galpão</CardTitle>
-              <CardDescription>Teu progresso na lida</CardDescription>
+              <div className="flex justify-between items-center">
+                <div>
+                  <CardTitle>Missões do Galpão</CardTitle>
+                  <CardDescription>Teu progresso na lida</CardDescription>
+                </div>
+                <div className="text-right">
+                  <span className="text-xl font-bold text-yellow-500">{completedMissions}/{missions.length}</span>
+                </div>
+              </div>
+              <Progress value={missionsProgress} className="h-1.5 mt-2 bg-yellow-500/10" />
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {missions.map((mission, idx) => (
-                  <div key={idx} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">{mission.icon}</span>
-                      <span className={`text-sm ${mission.done ? 'text-foreground' : 'text-muted-foreground line-through opacity-50'}`}>
-                        {mission.name}
-                      </span>
+                  <div key={idx} className="flex items-center justify-between group">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl border transition-all ${mission.done ? 'bg-yellow-500/10 border-yellow-500/50 grayscale-0' : 'bg-secondary/20 border-white/5 grayscale opacity-40'}`}>
+                        {mission.icon}
+                      </div>
+                      <div>
+                        <p className={`text-sm font-bold ${mission.done ? 'text-foreground' : 'text-muted-foreground'}`}>
+                          {mission.name}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{mission.desc}</p>
+                      </div>
                     </div>
                     {mission.done ? (
-                      <Badge variant="success" className="bg-green-500/20 text-green-500 border-green-500/20">Concluída</Badge>
+                      <Badge variant="success" className="bg-green-500/20 text-green-500 border-green-500/20">OK</Badge>
                     ) : (
-                      <Badge variant="outline" className="opacity-50">Em andamento</Badge>
+                      <Badge variant="outline" className="opacity-30">Pendente</Badge>
                     )}
                   </div>
                 ))}
